@@ -61,7 +61,7 @@ serviceAccount:
 replicaCount: 1
 
 networkPolicy:
-  enabled: true
+  enabled: false
   sshCidrs:
     - 192.168.0.10/32
   sshPort: 22
