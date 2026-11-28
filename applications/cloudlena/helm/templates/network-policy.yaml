@@ -76,29 +76,7 @@ spec:
       ports:
         - protocol: TCP
           port: 8080
----
-{{- end }}
-
-apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
-metadata:
-  name: allow-istio-ambient-ingress-and-dns-only
-  namespace: dein-app-namespace # <-- Hier deinen Namespace eintragen
-spec:
-  podSelector: {}
-  policyTypes:
-    - Ingress
-    - Egress
-  ingress:
     # 1. Eingehender Mesh-Traffic vom Istio Ingress-Gateway über den HBONE-Tunnel (Port 15008)
-    - from:
-        - namespaceSelector:
-            matchLabels:
-              kubernetes.io/metadata.name: istio-system # ggf. anpassen (z. B. istio-ingress)
-          podSelector:
-            matchLabels:
-              istio: ingressgateway # ggf. anpassen (z. B. gateway.networking.k8s.io/gateway-name)
-      ports:
         - protocol: TCP
           port: 15008
     # 2. Kubelet Health Probes (werden im Ambient Mode per SNAT umgeschrieben)
@@ -106,19 +84,7 @@ spec:
         - ipBlock:
             cidr: 169.254.7.127/32
         # Falls dein Cluster IPv6 / Dual-Stack nutzt, zusätzlich einkommentieren:
-        # - ipBlock:
-        #     cidr: fd16:9254:7127:1337:ffff:ffff:ffff:ffff/128
-  egress:
-    # Erlaubt ausschließlich ausgehende DNS-Abfragen zu kube-dns/CoreDNS
-    - to:
-        - namespaceSelector:
-            matchLabels:
-              kubernetes.io/metadata.name: kube-system
-          podSelector:
-            matchLabels:
-              k8s-app: kube-dns
-      ports:
-        - protocol: UDP
-          port: 53
-        - protocol: TCP
-          port: 53
+        - ipBlock:
+            cidr: fd16:9254:7127:1337:ffff:ffff:ffff:ffff/128
+---
+{{- end }}
