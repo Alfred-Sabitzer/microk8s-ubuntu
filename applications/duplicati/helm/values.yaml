@@ -2,8 +2,8 @@ replicaCount: 1
 
 image:
   registry: harbor.test.slainte.at
-  project: duplicity
-  repository: duplicity
+  project: duplicati
+  repository: duplicati
   tag: "20261121"
   digest: ""
   pullPolicy: IfNotPresent
@@ -99,3 +99,9 @@ istio:
 dataPvc:
   storageClassName: ceph-rbd
   size: 10Gi
+
+networkPolicy:
+  enabled: false
+  sshCidrs:
+    - 192.168.0.10/32
+  sshPort: 22  

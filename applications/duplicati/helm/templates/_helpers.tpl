@@ -17,6 +17,7 @@
 
 {{- define "duplicati.labels" -}}
 app: {{ .Release.Name }}
+tag: {{ .Values.image.tag | quote }}
 app.kubernetes.io/name: {{ include "duplicati.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}
 app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
@@ -32,3 +33,7 @@ build.image: {{ .Values.image.repository | quote }}
 build.registry: {{ .Values.image.registry | quote }}
 {{- end -}}
 
+{{- define "duplicati.SelectorLabels" -}}
+app: {{ .Release.Name }}
+tag: {{ .Values.image.tag | quote }}
+{{- end -}}

@@ -13,7 +13,7 @@ metadata:
 spec:
   podSelector:
     matchLabels:
-      app: {{ .Release.Name }}
+        {{- include "duplicati.SelectorLabels" . | nindent 8 }}
 
   policyTypes:
     - Ingress
@@ -31,7 +31,7 @@ metadata:
 spec:
   podSelector:
     matchLabels:
-      app: {{ .Release.Name }}
+        {{- include "duplicati.SelectorLabels" . | nindent 8 }}
 
   policyTypes:
     - Egress
@@ -59,7 +59,7 @@ metadata:
 spec:
   podSelector:
     matchLabels:
-      app: {{ .Release.Name }}
+        {{- include "duplicati.SelectorLabels" . | nindent 8 }}
 
   policyTypes:
     - Egress
