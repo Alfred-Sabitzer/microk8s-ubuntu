@@ -17,7 +17,7 @@
 
 {{- define "cloudlena.labels" -}}
 app: {{ .Release.Name }}
-digest: {{ .Values.image.digest | quote }}
+tag: {{ .Values.image.tag | quote }}
 app.kubernetes.io/name: {{ include "cloudlena.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}
 app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
@@ -35,5 +35,5 @@ build.registry: {{ .Values.image.registry | quote }}
 
 {{- define "cloudlena.SelectorLabels" -}}
 app: {{ .Release.Name }}
-digest: {{ .Values.image.digest | quote }}
+tag: {{ .Values.image.tag | quote }}
 {{- end -}}
