@@ -3,7 +3,7 @@ apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:
   name: kyverno-read-harbor-cosign
-  namespace: {{ .Release.Namespace }}
+  namespace: duplicati
 rules:
   - apiGroups: [""]
     resources:
@@ -18,7 +18,7 @@ apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
 metadata:
   name: kyverno-read-harbor-cosign
-  namespace: {{ .Release.Namespace }}
+  namespace: duplicati
 subjects:
   - kind: ServiceAccount
     name: kyverno-admission-controller

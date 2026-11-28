@@ -4,8 +4,9 @@ kind: Namespace
 metadata:
   name: cloudlena
   labels:
-    istio.io/dataplane-mode: ambient
-    istio-injection: disabled
+    # istio.io/dataplane-mode: ambient
+    istio.io/dataplane-mode: sidecar
+    istio-injection: enabled
     kubernetes.io/metadata.name: cloudlena
     monitoring: enabled
     # Namespaces can be labeled to enforce the Pod Security Standards. 

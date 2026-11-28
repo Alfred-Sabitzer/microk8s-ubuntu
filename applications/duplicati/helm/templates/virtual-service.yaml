@@ -3,7 +3,7 @@
 apiVersion: networking.istio.io/v1
 kind: VirtualService
 metadata:
-  name: duplicati
+  name: {{ .Release.Name }}
   namespace: {{ .Release.Namespace }}
 spec:
   hosts:
