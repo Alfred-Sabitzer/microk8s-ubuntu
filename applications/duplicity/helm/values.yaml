@@ -27,7 +27,7 @@ cronJob:
   concurrencyPolicy: Forbid
   startingDeadlineSeconds: 1800
   successfulJobsHistoryLimit: 3
-  failedJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 15
 
 job:
   backoffLimit: 3

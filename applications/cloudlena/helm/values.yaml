@@ -104,7 +104,7 @@ hpa:
     averageUtilization: 75
 
   memory:
-    averageValue: 20Mi
+    averageValue: 150Mi
 
 nodeSelector: {}
 tolerations: []
