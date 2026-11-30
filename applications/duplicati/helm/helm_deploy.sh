@@ -36,7 +36,6 @@ main() {
       "${HELM[@]}" upgrade --install "$RELEASE_NAME" "$SCRIPT_DIR" \
         --namespace "$TARGET_NAMESPACE" \
         --create-namespace \
-        --set "namespace=$TARGET_NAMESPACE" \
         --set "image.registry=$HARBOR_LINK" \
         --set "image.tag=$tag" \
         --set "image.project=$project" \

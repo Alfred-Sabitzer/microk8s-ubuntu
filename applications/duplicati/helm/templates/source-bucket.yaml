@@ -1,0 +1,23 @@
+{{- if .Values.persistence.source.enabled }}
+---
+apiVersion: objectstorage.k8s.io/v1alpha1
+kind: BucketClaim
+metadata:
+  name: {{ .Values.persistence.source.bucketClaimName }}
+  namespace: {{ .Release.Namespace }}
+spec:
+  bucketClassName: {{ .Values.persistence.source.bucketClassName }}
+  protocols:
+    - S3
+---
+apiVersion: objectstorage.k8s.io/v1alpha1
+kind: BucketAccess
+metadata:
+  name: {{ .Values.persistence.source.bucketAccessName }}
+  namespace: {{ .Release.Namespace }}
+spec:
+  bucketAccessClassName: {{ .Values.persistence.source.bucketAccessClassName }}
+  bucketClaimName: {{ .Values.persistence.source.bucketClaimName }}
+  protocol: S3
+  credentialsSecretName: {{ .Values.persistence.source.credentialsSecretName }}
+{{- end }}

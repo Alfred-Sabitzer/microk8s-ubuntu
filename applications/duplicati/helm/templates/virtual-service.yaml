@@ -13,7 +13,7 @@ spec:
   http:
     - route:
         - destination:
-            host: {{ .Values.service.host }}
+            host: {{ .Release.Name }}
             port:
               number: {{ .Values.service.port }}
 {{- end }}

@@ -1,18 +1,17 @@
+{{- if .Values.persistence.config.enabled }}
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: {{ .Release.Name }}
+  name: pvc-duplicati-config
   namespace: {{ .Release.Namespace }}
-  annotations:
-    {{- include "duplicati.annotations" . | nindent 4 }}
   labels:
     {{- include "duplicati.labels" . | nindent 4 }}
 spec:
-  storageClassName: {{ .Values.dataPvc.storageClassName }}
+  storageClassName: {{ .Values.persistence.config.storageClassName | quote }}
   accessModes:
-    - ReadWriteOnce
+    - {{ .Values.persistence.config.accessMode }}
   resources:
     requests:
-      storage: {{ .Values.dataPvc.size }}
----  
+      storage: {{ .Values.persistence.config.size }}
+{{- end }}

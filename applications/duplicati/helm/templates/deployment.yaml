@@ -5,85 +5,94 @@ kind: Deployment
 metadata:
   name: {{ include "duplicati.fullname" . }}
   namespace: {{ .Release.Namespace }}
-  annotations:
-    {{- include "duplicati.annotations" . | nindent 4 }}
   labels:
     {{- include "duplicati.labels" . | nindent 4 }}
 spec:
+  {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
-  strategy:
-    type: RollingUpdate
-    rollingUpdate:
-      maxSurge: 0
-      maxUnavailable: 1
+  {{- end }}
   selector:
     matchLabels:
-      {{- include "duplicati.SelectorLabels" . | nindent 6 }}
+      {{- include "duplicati.selectorLabels" . | nindent 6 }}
   template:
     metadata:
+      {{- with .Values.podAnnotations }}
       annotations:
-        {{- include "duplicati.annotations" . | nindent 8 }}
-      labels:
-        {{- include "duplicati.labels" . | nindent 8 }}
-    spec:
-      serviceAccountName: {{ .Values.serviceAccount.name }}
-      automountServiceAccountToken: {{ .Values.serviceAccount.automountServiceAccountToken }}
-      terminationGracePeriodSeconds: 30
-      hostNetwork: {{ .Values.hostNetwork }}
-      hostPID: {{ .Values.hostPID }}
-      hostIPC: {{ .Values.hostIPC }}
-      restartPolicy: {{ .Values.deployment.restartPolicy }}
-      {{- if .Values.podSecurityContextenabled }}
-      securityContext:
-        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+        {{- toYaml . | nindent 8 }}
       {{- end }}
+      labels:
+        {{- include "duplicati.selectorLabels" . | nindent 8 }}
+    spec:
       {{- with .Values.image.pullSecrets }}
       imagePullSecrets:
         {{- range . }}
         - name: {{ . | quote }}
         {{- end }}
       {{- end }}
-      nodeSelector:
-        {{- toYaml .Values.nodeSelector | nindent 8 }}
-      affinity:
-        {{- toYaml .Values.affinity | nindent 8 }}
-      tolerations:
-        {{- toYaml .Values.tolerations | nindent 8 }}
+      serviceAccountName: {{ .Values.serviceAccount.name }}
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
       containers:
-        - name: duplicati
+        - name: {{ .Chart.Name }}
           {{- if .Values.image.digest }}
           image: {{ printf "%s/%s/%s@%s" .Values.image.registry .Values.image.project .Values.image.repository .Values.image.digest | quote }}
           {{- else }}
           image: {{ printf "%s/%s/%s:%s" .Values.image.registry .Values.image.project .Values.image.repository .Values.image.tag | quote }}
           {{- end }}
           imagePullPolicy: {{ .Values.image.pullPolicy }}
-          {{- if .Values.containerSecurityContextenabled }}
           securityContext:
-            {{- toYaml .Values.containerSecurityContext | nindent 12 }}
-          {{- end }}
-          resources:
-            {{- toYaml .Values.resources | nindent 12 }}
+            {{- toYaml .Values.securityContext | nindent 12 }}
           ports:
             - name: http
               containerPort: {{ .Values.service.port }}
+              protocol: TCP
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
           volumeMounts:
-            - name: data
-              mountPath: /data
-            - name: tmp
+            {{- if .Values.persistence.config.enabled }}
+            - name: config
+              mountPath: /config
+            {{- end }}
+            {{- if .Values.persistence.backups.enabled }}
+            - name: backups
+              mountPath: /backups
+            {{- end }}
+            - name: tmp-volume
               mountPath: /tmp
-            - name: run
-              mountPath: /run
       volumes:
-        - name: data
+        {{- if .Values.persistence.config.enabled }}
+        - name: config
           persistentVolumeClaim:
-            claimName: {{ .Release.Name }}
-        - name: tmp
+            claimName: pvc-duplicati-config
+        {{- end }}
+        {{- if .Values.persistence.backups.enabled }}
+        - name: backups
+          persistentVolumeClaim:
+            claimName: pvc-duplicati-backups
+        {{- end }}
+        - name: tmp-volume
           emptyDir:
             medium: Memory
             sizeLimit: 32Mi
-        - name: run
-          emptyDir:
-            medium: Memory
-            sizeLimit: 64Mi
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
 ---
 {{- end }}

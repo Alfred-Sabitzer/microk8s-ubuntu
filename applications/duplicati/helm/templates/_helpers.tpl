@@ -33,7 +33,7 @@ build.image: {{ .Values.image.repository | quote }}
 build.registry: {{ .Values.image.registry | quote }}
 {{- end -}}
 
-{{- define "duplicati.SelectorLabels" -}}
+{{- define "duplicati.selectorLabels" -}}
 app: {{ .Release.Name }}
 tag: {{ .Values.image.tag | quote }}
 {{- end -}}

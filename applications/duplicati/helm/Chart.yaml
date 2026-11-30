@@ -1,6 +1,6 @@
 apiVersion: v2
 name: duplicati
-description: Daily encrypted Duplicati backup of an S3-compatible bucket over SFTP
+description: Duplicati web application with an S3 source bucket and optional NFS backup storage
 type: application
 version: 0.1.0
 appVersion: "1.0.0"
