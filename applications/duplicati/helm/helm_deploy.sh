@@ -41,7 +41,11 @@ main() {
         --set "image.project=$project" \
         --set "image.repository=$image" \
         --set "image.digest=$digest" \
-        --set "buildInfo.tool=$build"
+        --set "buildInfo.tool=$build" \
+        --set "autoscaling.enabled=false" \
+        --set "persistence.config.enabled=false" \
+        --set "persistence.source.enabled=false" \
+        --set "persistence.backups.enabled=false" 
       ;;
     delete)
       "${HELM[@]}" uninstall --ignore-not-found --namespace "$TARGET_NAMESPACE" "$RELEASE_NAME"
