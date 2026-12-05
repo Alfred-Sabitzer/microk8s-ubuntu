@@ -43,19 +43,21 @@ spec:
           securityContext:
             {{- toYaml .Values.containerSecurityContext | nindent 12 }}
           env:
+            - name: TZ
+              value: "Europe/Vienna"
             - name: DUPLICATI__ALLOW_INSECURE_DATAFOLDER
-              value: true
+              value: "true"
             - name: DUPLICATI__WEBSERVICE_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: duplicati__webservice_password
+                  name: duplicati-webservice-password
                   key: password
             - name: DUPLICATI__DISABLE_DB_ENCRYPTION
-              value: false
+              value: "false"
             - name: SETTINGS_ENCRYPTION_KEY
               valueFrom:
                 secretKeyRef:
-                  name: settings_encryption_key
+                  name: settings-encryption-key
                   key: password
           ports:
             - name: http
@@ -82,6 +84,8 @@ spec:
             {{- end }}
             - name: tmp-volume
               mountPath: /tmp
+            - name: run-volume
+              mountPath: /run
       volumes:
         {{- if .Values.persistence.config.enabled }}
         - name: config
@@ -97,6 +101,10 @@ spec:
           emptyDir:
             medium: Memory
             sizeLimit: 32Mi
+        - name: run-volume
+          emptyDir:
+            medium: Memory
+            sizeLimit: 16Mi
       {{- with .Values.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}

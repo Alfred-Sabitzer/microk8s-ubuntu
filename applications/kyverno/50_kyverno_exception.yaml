@@ -51,6 +51,7 @@ spec:
           "cert-manager",
           "container-object-storage-interface",
           "cloudlena",
+          "duplicati",
           "external-secrets",
           "harbor",
           "istio-gateways",

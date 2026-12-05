@@ -35,24 +35,24 @@ serviceAccount:
 
 podAnnotations: {}
 
-podSecurityContext:
-  runAsNonRoot: true
-  runAsUser: 1000
-  runAsGroup: 1000
-  fsGroup: 1000
-  fsGroupChangePolicy: OnRootMismatch
-  seccompProfile:
-    type: RuntimeDefault
+podSecurityContext: {}
+  # runAsNonRoot: true
+  # runAsUser: 1000
+  # runAsGroup: 1000
+  # fsGroup: 1000
+  # fsGroupChangePolicy: OnRootMismatch
+  # seccompProfile:
+  #   type: RuntimeDefault
 
-containerSecurityContext:
-  allowPrivilegeEscalation: false
-  readOnlyRootFilesystem: true
-  privileged: false
-  runAsNonRoot: true
-  runAsUser: 1000
-  capabilities:
-    drop:
-      - ALL
+containerSecurityContext: {}
+  # allowPrivilegeEscalation: false
+  # readOnlyRootFilesystem: true
+  # privileged: false
+  # runAsNonRoot: true
+  # runAsUser: 1000
+  # capabilities:
+  #   drop:
+  #     - ALL
 
 service:
   type: ClusterIP
@@ -75,13 +75,14 @@ ingress:
   #    hosts:
   #      - chart-example.local
 
+
 resources:
-  limits:
-    cpu: 100m
-    memory: 128Mi
   requests:
     cpu: 100m
-    memory: 128Mi
+    memory: 512Mi
+  limits:
+    cpu: 500m
+    memory: 1Gi    
 
 autoscaling:
   enabled: false
@@ -118,5 +119,5 @@ affinity: {}
 
 istio:
   enabled: false
-  gateway: ""
-  host: ""
+  gateway: "istio-gateways/slainte-at"
+  host: "duplicati.duplicati.svc.cluster.local"

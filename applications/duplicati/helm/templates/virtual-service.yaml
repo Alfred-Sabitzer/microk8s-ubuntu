@@ -13,7 +13,7 @@ spec:
   http:
     - route:
         - destination:
-            host: {{ .Release.Name }}
+            host: {{ .Release.Name }}.{{ .Release.Namespace }}.svc.cluster.local
             port:
               number: {{ .Values.service.port }}
 {{- end }}
