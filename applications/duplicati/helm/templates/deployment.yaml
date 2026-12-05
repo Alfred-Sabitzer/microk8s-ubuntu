@@ -85,6 +85,10 @@ spec:
             - name: backups
               mountPath: /backups
             {{- end }}
+            {{- if .Values.persistence.source.enabled }}
+            - name: source
+              mountPath: /source
+            {{- end }}
             - name: tmp-volume
               mountPath: /tmp
             - name: run-volume
@@ -98,7 +102,7 @@ spec:
         {{- if .Values.persistence.source.enabled }}
         - name: source
           persistentVolumeClaim:
-            claimName: pvc-duplicati-source
+            claimName: {{ .Values.persistence.source.bucketName }}
         {{- end }}
         {{- if .Values.persistence.backups.enabled }}
         - name: backups
@@ -106,7 +110,7 @@ spec:
             claimName: pvc-duplicati-backups
         - name: backup-storage
           persistentVolumeClaim:
-            claimName: {{ .Values.backup.bucket }}            
+            claimName: {{ .Values.persistence.source.bucketName }}            
         {{- end }}
         - name: tmp-volume
           emptyDir:

@@ -1,38 +1,70 @@
-{{- if .Values.persistence.backups.enabled }}
+{{- if .Values.persistence.source.enabled }}
 ---
+# Mount an existing bucket as a source for duplicati backups. This is used to backup the data from the source bucket to the backup storage. The source bucket is created by Velero and is used to store the backups of the cluster. The source bucket is mounted as a PersistentVolumeClaim (PVC) and is used as a source for duplicati backups.
 apiVersion: v1
 kind: PersistentVolume
 metadata:
-  name: pv-duplicati-source
+  name: {{ .Values.persistence.source.bucketName }}
+  annotations:
+    {{- include "duplicati.annotations" . | nindent 4 }}
   labels:
     {{- include "duplicati.labels" . | nindent 4 }}
+
 spec:
   capacity:
-    storage: {{ .Values.persistence.backups.size }}
+    storage: {{ .Values.backup.pvcStorage }}
   accessModes:
-    - {{ .Values.persistence.backups.accessMode }}
+    - ReadWriteMany
   persistentVolumeReclaimPolicy: Retain
+
+  # Keine dynamische Provisionierung
   storageClassName: ""
+
   claimRef:
     namespace: {{ .Release.Namespace }}
-    name: pvc-duplicati-source
-  nfs:
-    server: {{ required "persistence.source.server is required when source is enabled" .Values.persistence.source.server | quote }}
-    path: {{ required "persistence.source.path is required when source is enabled" .Values.persistence.source.path | quote }}
+    name: {{ .Values.persistence.source.bucketName }}
+
+  csi:
+    driver: ru.yandex.s3.csi
+
+    # Vorhandenes Secret des Yandex-Treibers
+    controllerPublishSecretRef:
+      name: {{ .Values.persistence.source.bucketName }}
+      namespace: {{ .Values.backup.namespace }}
+
+    nodePublishSecretRef:
+      name: {{ .Values.persistence.source.bucketName }}
+      namespace: {{ .Values.backup.namespace }}
+
+    nodeStageSecretRef:
+      name: {{ .Values.persistence.source.bucketName }}
+      namespace: {{ .Values.backup.namespace }}
+
+    volumeAttributes:
+      capacity: {{ .Values.backup.pvcStorage }}
+      mounter: geesefs
+      options: "--memory-limit 1000 --dir-mode 0777 --file-mode 0666"
+
+    # Wichtig: Bei Static Provisioning ist der Bucket
+    # Bestandteil des VolumeHandles.
+    volumeHandle: {{ .Values.persistence.source.bucketName }}
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: pvc-duplicati-source
+  name: {{ .Values.persistence.source.bucketName }}
   namespace: {{ .Release.Namespace }}
+  annotations:
+    {{- include "duplicati.annotations" . | nindent 4 }}
   labels:
     {{- include "duplicati.labels" . | nindent 4 }}
 spec:
   accessModes:
-    - {{ .Values.persistence.source.accessMode }}
+    - ReadWriteMany
   storageClassName: ""
   resources:
     requests:
-      storage: {{ .Values.persistence.source.size }}
-  volumeName: pv-duplicati-source
+      storage: 1Gi
+  volumeName: {{ .Values.persistence.source.bucketName }}
+---
 {{- end }}

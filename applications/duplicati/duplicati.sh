@@ -95,37 +95,4 @@ for f in "${yamls[@]}"; do
   fi
 done
 
-# get info from the secret in Veleros Namespace
-export DUPLICATI_SECRET_NAME=$(sudo microk8s kubectl get secret -n "velero" | grep velero-s3-credentials | awk '{print $1}')
-export DUPLICATI_SECRET_KEY=$(sudo microk8s kubectl get secret "$DUPLICATI_SECRET_NAME" -n "velero" -o jsonpath='{.data.BucketInfo}' | base64 --decode)
-
-export DUPLICATI_BUCKET_NAME=$(jq -r '.spec.bucketName' <<< "$DUPLICATI_SECRET_KEY")
-export DUPLICATI_ENDPOINT=$(jq -r '.spec.secretS3.endpoint' <<< "$DUPLICATI_SECRET_KEY")
-
-export DUPLICATI_ACCESS_KEY=$(jq -r '.spec.secretS3.accessKeyID' <<< "$DUPLICATI_SECRET_KEY")
-export DUPLICATI_SECRET_KEY=$(jq -r '.spec.secretS3.accessSecretKey' <<< "$DUPLICATI_SECRET_KEY")
-
-cat << EOF | ${KUBECTL} apply -f -
-apiVersion: v1
-kind: Secret
-type: Opaque
-metadata:
-  name: VELERO-BUCKET-NAME
-  namespace: ${NAMESPACE}
-  labels:
-    bucket: ${DUPLICATI_BUCKET_NAME}
-data:
-  accessKeyID: $(echo -n ${DUPLICATI_ACCESS_KEY} | base64)
-  endpoint: $(echo -n ${DUPLICATI_ENDPOINT} | base64)
-  region: $(echo -n "default" | base64)
-  secretAccessKey: $(echo -n ${DUPLICATI_SECRET_KEY} | base64)
-EOF
-
-until ${KUBECTL} get secret -n "$NAMESPACE" VELERO-BUCKET-NAME &>/dev/null; do
-    echo "Waiting for Secret VELERO-BUCKET-NAME..."
-    sleep 5
-done
-echo "Secret VELERO-BUCKET-NAME exists!"
-
-
 exit

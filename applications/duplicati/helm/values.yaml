@@ -101,11 +101,7 @@ persistence:
   # This is an already existing bucket claim and access for the backups, which is created by Velero
   source:
     enabled: true
-    bucketClassName: ceb
-    bucketAccessClassName: cea
-    bucketClaimName: duplicati-source
-    bucketAccessName: duplicati-source-access
-    credentialsSecretName: duplicati-source-credentials
+    bucketName: velero-bucket-name
   # This is a nfs-mount on the host, which is used for the backups
   backups:
     enabled: true
@@ -121,7 +117,7 @@ tolerations: []
 affinity: {}
 
 hpa:
-  enabled: true
+  enabled: false
   minReplicas: 2
   maxReplicas: 5
 
