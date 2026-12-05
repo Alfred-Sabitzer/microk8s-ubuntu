@@ -13,7 +13,7 @@ spec:
   {{- end }}
   selector:
     matchLabels:
-      {{- include "duplicati.selectorLabels" . | nindent 6 }}
+      {{- include "duplicati.SelectorLabels" . | nindent 6 }}
   template:
     metadata:
       {{- with .Values.podAnnotations }}
@@ -21,7 +21,7 @@ spec:
         {{- toYaml . | nindent 8 }}
       {{- end }}
       labels:
-        {{- include "duplicati.selectorLabels" . | nindent 8 }}
+        {{- include "duplicati.SelectorLabels" . | nindent 8 }}
     spec:
       {{- with .Values.image.pullSecrets }}
       imagePullSecrets:
@@ -39,6 +39,10 @@ spec:
           {{- else }}
           image: {{ printf "%s/%s/%s:%s" .Values.image.registry .Values.image.project .Values.image.repository .Values.image.tag | quote }}
           {{- end }}
+          {{- with .Values.duplicati.extraArgs }}
+          args:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}          
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           securityContext:
             {{- toYaml .Values.containerSecurityContext | nindent 12 }}
@@ -51,7 +55,7 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: duplicati-webservice-password
-                  key: password
+                  key: password           
             - name: DUPLICATI__DISABLE_DB_ENCRYPTION
               value: "false"
             - name: SETTINGS_ENCRYPTION_KEY

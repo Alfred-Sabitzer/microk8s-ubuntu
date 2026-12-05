@@ -42,10 +42,11 @@ main() {
         --set "image.repository=$image" \
         --set "image.digest=$digest" \
         --set "buildInfo.tool=$build" \
-        --set "istio.enabled="true" \
-        --set "istio.enabled="true" \
-        --set "istio.gateway="istio-gateways/slainte-at" \
-        --set "istio.host="${project}.${K8S_ENVIRONMENT}.slaine.at" \
+        --set "istio.enabled=true" \
+        --set "istio.enabled=true" \
+        --set "istio.gateway=istio-gateways/slainte-at" \
+        --set "istio.host=${project}.${K8S_ENVIRONMENT}.slainte.at" \
+        --set "duplicati.extraArgs[0]=--webservice-allowed-hostnames=${project}.${K8S_ENVIRONMENT}.slainte.at" \
         --set "autoscaling.enabled=false" \
         --set "persistence.config.enabled=false" \
         --set "persistence.source.enabled=false" \

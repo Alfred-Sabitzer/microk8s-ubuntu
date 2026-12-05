@@ -117,7 +117,22 @@ tolerations: []
 
 affinity: {}
 
+hpa:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 5
+
+  cpu:
+    averageUtilization: 75
+
+  memory:
+    averageValue: 150Mi
+
 istio:
   enabled: false
   gateway: "istio-gateways/slainte-at"
-  host: "duplicati.duplicati.svc.cluster.local"
+  host: "duplicati.test.slainte.at"
+
+duplicati:
+  extraArgs:
+    - "--webservice-allowed-hostnames=duplicati.test.slainte.at"
