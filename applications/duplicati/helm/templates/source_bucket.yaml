@@ -1,0 +1,15 @@
+---
+# Mount an existing bucket as a source for duplicati backups. This is used to backup the data from the source bucket to the backup storage. The source bucket is created by Velero and is used to store the backups of the cluster. The source bucket is mounted as a PersistentVolumeClaim (PVC) and is used as a source for duplicati backups.
+apiVersion: objectstorage.k8s.io/v1alpha1
+kind: BucketAccess
+metadata:
+  name: VELERO-BUCKET-NAME
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "duplicati.labels" . | nindent 4 }}
+spec:
+  bucketAccessClassName: cea
+  bucketClaimName: velero-bucket-claim
+  protocol: S3
+  credentialsSecretName: VELERO-BUCKET-NAME
+---

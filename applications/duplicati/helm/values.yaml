@@ -92,11 +92,13 @@ autoscaling:
   targetMemoryUtilizationPercentage: 80
 
 persistence:
+  # Standard Persistent Volume Claim for Config and Backups
   config:
     enabled: true
     accessMode: ReadWriteOnce
     size: 10Gi
     storageClassName: ceph-rbd
+  # This is an already existing bucket claim and access for the backups, which is created by Velero
   source:
     enabled: true
     bucketClassName: ceb
@@ -104,8 +106,9 @@ persistence:
     bucketClaimName: duplicati-source
     bucketAccessName: duplicati-source-access
     credentialsSecretName: duplicati-source-credentials
+  # This is a nfs-mount on the host, which is used for the backups
   backups:
-    enabled: false
+    enabled: true
     accessMode: ReadWriteMany
     size: 10Gi
     server: ""
@@ -132,7 +135,3 @@ istio:
   enabled: false
   gateway: "istio-gateways/slainte-at"
   host: "duplicati.test.slainte.at"
-
-duplicati:
-  extraArgs:
-    - "--webservice-allowed-hostnames=duplicati.test.slainte.at"

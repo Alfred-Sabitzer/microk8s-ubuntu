@@ -1,0 +1,38 @@
+{{- if .Values.persistence.backups.enabled }}
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: pv-duplicati-source
+  labels:
+    {{- include "duplicati.labels" . | nindent 4 }}
+spec:
+  capacity:
+    storage: {{ .Values.persistence.backups.size }}
+  accessModes:
+    - {{ .Values.persistence.backups.accessMode }}
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  claimRef:
+    namespace: {{ .Release.Namespace }}
+    name: pvc-duplicati-source
+  nfs:
+    server: {{ required "persistence.source.server is required when source is enabled" .Values.persistence.source.server | quote }}
+    path: {{ required "persistence.source.path is required when source is enabled" .Values.persistence.source.path | quote }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: pvc-duplicati-source
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "duplicati.labels" . | nindent 4 }}
+spec:
+  accessModes:
+    - {{ .Values.persistence.source.accessMode }}
+  storageClassName: ""
+  resources:
+    requests:
+      storage: {{ .Values.persistence.source.size }}
+  volumeName: pv-duplicati-source
+{{- end }}

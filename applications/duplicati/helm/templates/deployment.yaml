@@ -39,10 +39,7 @@ spec:
           {{- else }}
           image: {{ printf "%s/%s/%s:%s" .Values.image.registry .Values.image.project .Values.image.repository .Values.image.tag | quote }}
           {{- end }}
-          {{- with .Values.duplicati.extraArgs }}
-          args:
-            {{- toYaml . | nindent 12 }}
-          {{- end }}          
+
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           securityContext:
             {{- toYaml .Values.containerSecurityContext | nindent 12 }}
@@ -55,7 +52,7 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: duplicati-webservice-password
-                  key: password           
+                  key: password
             - name: DUPLICATI__DISABLE_DB_ENCRYPTION
               value: "false"
             - name: SETTINGS_ENCRYPTION_KEY
@@ -63,6 +60,8 @@ spec:
                 secretKeyRef:
                   name: settings-encryption-key
                   key: password
+            - name: DUPLICATI__WEBSERVICE_ALLOWED_HOSTNAMES
+              value: {{ .Values.istio.host }}
           ports:
             - name: http
               containerPort: {{ .Values.service.port }}
@@ -96,10 +95,18 @@ spec:
           persistentVolumeClaim:
             claimName: pvc-duplicati-config
         {{- end }}
+        {{- if .Values.persistence.source.enabled }}
+        - name: source
+          persistentVolumeClaim:
+            claimName: pvc-duplicati-source
+        {{- end }}
         {{- if .Values.persistence.backups.enabled }}
         - name: backups
           persistentVolumeClaim:
             claimName: pvc-duplicati-backups
+        - name: backup-storage
+          persistentVolumeClaim:
+            claimName: {{ .Values.backup.bucket }}            
         {{- end }}
         - name: tmp-volume
           emptyDir:
