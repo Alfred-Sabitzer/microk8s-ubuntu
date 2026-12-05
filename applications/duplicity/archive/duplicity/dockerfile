@@ -1,2 +1,0 @@
-# Use prebuild image
-FROM harbor.test.slainte.at/duplicity/duplicity@sha256:137aabc07f6d9656788b718f7c224b119387350e1f2adb69d7189060610e919d

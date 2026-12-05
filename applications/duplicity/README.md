@@ -1,85 +1,98 @@
 # Duplicity
 
-This application creates encrypted Duplicity backups over SSH/SFTP. The
-Helm chart deploys a Kubernetes `CronJob`; it does not run a permanent backup
-pod.
+This folder contains the container, Kubernetes, and Helm resources for creating
+encrypted Duplicity backups over SSH/SFTP. Duplicity backs up an S3-compatible
+bucket mounted into the pod and stores encrypted backup chains on a remote
+SFTP server.
 
-The job:
+The active Helm chart creates a `CronJob` by default. A Deployment template is
+also present for manual or interactive use, but the scheduled backup job is the
+primary operating mode.
 
-1. mounts an existing bucket-backed PVC at `mounts.source`;
-2. mounts the SSH destination with strict known-host verification;
-3. creates or updates an incremental Duplicity backup;
-4. removes backup sets older than `backup.retention` only after backup success.
+## Contents
+
+| File or directory | Purpose |
+| --- | --- |
+| `10-duplicity-namespace.yaml` | Creates the `duplicity` namespace |
+| `15-duplicity-storage_bucket.yaml` | Creates the source bucket claim and access resources |
+| `20-duplicity-manifest.yaml` | Creates the service account and OpenBao-backed SecretStore |
+| `30-duplicity-backup-credentials.yaml` | Mounts backup endpoint, username, passphrase, and GPG credentials |
+| `30-duplicity-ssh.yaml` | Mounts the SSH private key, public key, and `known_hosts` |
+| `30-harbor-*.yaml` | Creates Harbor pull and Cosign credential secrets |
+| `30-velero-duplicity-*.yaml` | Creates the Velero namespace variants of the credential classes |
+| `dockerfile` | Builds the Alpine-based Duplicity image |
+| `do_podman.sh` | Builds and pushes a Podman image to Harbor |
+| `duplicity.sh` | Applies or removes the top-level Kubernetes resources |
+| `helm/` | Primary Helm chart and deployment helper |
 
 ## Prerequisites
 
 - MicroK8s with Helm and the Secrets Store CSI driver
-- OpenBao integration or another way to populate the configured CSI SecretProviderClasses
-- `/dev/fuse` on eligible nodes
-- an existing bucket-backed PVC whose name is `backup.bucket`
+- OpenBao integration or an equivalent provider for the configured SecretProviderClasses
+- the `ru.yandex.s3.csi` driver
+- the `ceph-rbd` storage class
+- an existing S3 bucket credential secret
 - an SSH user and directory with write permission
-- a pre-generated `known_hosts` entry and an Ed25519 private key
+- an Ed25519 private key and matching `known_hosts` entry
+- a GPG private key and passphrase
 
-The container is privileged because SSHFS/FUSE requires privileged device
-access. Restrict namespace access and use dedicated cluster nodes or policy
-rules where possible.
+The chart does not create Harbor, OpenBao, Velero, or Secrets Store CSI
+infrastructure. Restrict namespace access and retain credentials outside Git.
 
-## Helm configuration
+## Supporting Kubernetes resources
+
+Apply the namespace and supporting resources before installing the chart:
+
+```sh
+cd applications/duplicity
+
+export DUPLICITY_NAMESPACE=duplicity
+./duplicity.sh
+```
+
+The script requires `envsubst`, `jq`, `sudo`, and MicroK8s. It first deletes
+the matching top-level resources, then applies namespace and bucket resources,
+copies the Velero bucket credentials into the Duplicity namespace, and applies
+the remaining resources.
+
+Review the YAML files before running it because it also replaces resources
+that match the applied manifests.
+
+## Deploy with Helm
 
 Render and review the chart first:
 
 ```sh
-helm template test applications/duplicity/helm
-microk8s helm upgrade --install test applications/duplicity/helm \
-  --namespace duplicity --create-namespace
+helm lint applications/duplicity/helm
+helm template duplicity applications/duplicity/helm \
+  --namespace duplicity
 ```
 
-Important values:
-
-| Value | Default | Purpose |
-| --- | --- | --- |
-| `backup.bucket` | `test-velero` | Source PVC and bucket name |
-| `backup.s3Endpoint` | placeholder | Endpoint metadata; used only when direct s3fs mounting is enabled |
-| `backup.s3Region` | `default` | S3 region metadata |
-| `backup.fullIfOlderThan` | `1W` | Create a full backup when the last full backup is older |
-| `backup.retention` | `2W` | Remove older backup chains after success |
-| `cronJob.schedule` | `0 2 * * *` | UTC CronJob schedule |
-| `mounts.sshRemotePath` | `/duplicity/test-velero` | Remote directory under the SSH account |
-| `mounts.sshPort` | `22` | SSH/SFTP port |
-| `mounts.backupPath` | `/mnt/remote/duplicity/test-velero` | Local SSHFS destination exposed to Duplicity |
-| `credentials.backupSecretProviderClass` | `duplicity-backup-credentials` | CSI provider class |
-| `credentials.sshSecretProviderClass` | `duplicity-ssh` | CSI provider class |
-| `image.registry/project/repository/tag` | Harbor defaults | Container image location |
-| `image.digest` | empty | Optional digest; when set it takes precedence over `tag` |
-
-Create a local values override rather than committing environment-specific
-settings:
-
-```yaml
-# duplicity-values.yaml
-backup:
-  bucket: my-backup-bucket
-  s3Endpoint: https://s3.example.test
-  s3Region: default
-
-mounts:
-  sshRemotePath: /backups/my-backup-bucket
-  backupPath: /mnt/remote/backups/my-backup-bucket
-
-image:
-  registry: harbor.example.test
-  project: operations
-  repository: duplicity
-  tag: "20261121"
-```
-
-Deploy:
+Install the chart with the repository helper:
 
 ```sh
-microk8s helm upgrade --install test applications/duplicity/helm \
-  --namespace duplicity --create-namespace \
-  --values duplicity-values.yaml
+cd applications/duplicity/helm
+./helm_deploy.sh install duplicity.env
 ```
+
+See [`helm/README.md`](./helm/README.md) for chart values, credentials, and
+operations.
+
+## Build the container image
+
+Set Harbor credentials and run the build helper:
+
+```sh
+export HARBOR_USER='<harbor-user>'
+export HARBOR_PASSWORD='<harbor-password>'
+
+cd applications/duplicity
+./do_podman.sh
+```
+
+The script tags and pushes
+`harbor.test.slainte.at/duplicity/duplicity:<YYYYMMDD>` and generates signing
+and environment files for the image digest.
 
 ## Credentials
 
@@ -92,6 +105,7 @@ objects:
 | `username` | SSH/SFTP user |
 | `password` | Duplicity passphrase |
 | `gpg.private_key.asc` | Optional GPG private key import |
+| `gpg.public.asc` | Optional GPG public key |
 
 The `duplicity-ssh` SecretProviderClass requires:
 
@@ -109,14 +123,14 @@ match the configured SSH host.
 Inspect the release:
 
 ```sh
-microk8s kubectl get cronjob,jobs,pods -n duplicity
-microk8s helm status test -n duplicity
+microk8s kubectl get cronjob,jobs,pods,pvc -n duplicity
+microk8s helm status duplicity -n duplicity
 ```
 
 Start a manual run:
 
 ```sh
-microk8s kubectl create job --from=cronjob/test-duplicity \
+microk8s kubectl create job --from=cronjob/duplicity \
   -n duplicity duplicity-manual
 ```
 
@@ -136,7 +150,7 @@ Restore on a trusted machine that has the passphrase and the same SSH
 credentials:
 
 ```sh
-PASSPHRASE='<passphrase>' duplicity \
+PASSPHRASE='<passphrase>' duplicity restore \
   sftp://<user>@<host>/<remote-path> /restore/target
 ```
 
