@@ -42,6 +42,21 @@ spec:
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           securityContext:
             {{- toYaml .Values.containerSecurityContext | nindent 12 }}
+          env:
+            - name: DUPLICATI__ALLOW_INSECURE_DATAFOLDER
+              value: true
+            - name: DUPLICATI__WEBSERVICE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: duplicati__webservice_password
+                  key: password
+            - name: DUPLICATI__DISABLE_DB_ENCRYPTION
+              value: false
+            - name: SETTINGS_ENCRYPTION_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: settings_encryption_key
+                  key: password
           ports:
             - name: http
               containerPort: {{ .Values.service.port }}
