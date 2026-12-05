@@ -1,0 +1,17 @@
+{{- if .Values.persistence.temp.enabled }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: pvc-duplicati-tmp
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "duplicati.labels" . | nindent 4 }}
+spec:
+  storageClassName: {{ .Values.persistence.temp.storageClassName | quote }}
+  accessModes:
+    - {{ .Values.persistence.temp.accessMode }}
+  resources:
+    requests:
+      storage: {{ .Values.persistence.temp.size }}
+{{- end }}

@@ -81,16 +81,14 @@ spec:
             - name: config
               mountPath: /config
             {{- end }}
-            {{- if .Values.persistence.backups.enabled }}
-            - name: backups
-              mountPath: /backups
-            {{- end }}
             {{- if .Values.persistence.source.enabled }}
             - name: source
               mountPath: /source
             {{- end }}
+            {{- if .Values.persistence.temp.enabled }}
             - name: tmp-volume
               mountPath: /tmp
+            {{- end }}
             - name: run-volume
               mountPath: /run
       volumes:
@@ -99,23 +97,16 @@ spec:
           persistentVolumeClaim:
             claimName: pvc-duplicati-config
         {{- end }}
+        {{- if .Values.persistence.temp.enabled }}
+        - name: tmp-volume
+          persistentVolumeClaim:
+            claimName: pvc-duplicati-tmp
+        {{- end }}
         {{- if .Values.persistence.source.enabled }}
         - name: source
           persistentVolumeClaim:
             claimName: {{ .Values.persistence.source.bucketName }}
         {{- end }}
-        {{- if .Values.persistence.backups.enabled }}
-        - name: backups
-          persistentVolumeClaim:
-            claimName: pvc-duplicati-backups
-        - name: backup-storage
-          persistentVolumeClaim:
-            claimName: {{ .Values.persistence.source.bucketName }}            
-        {{- end }}
-        - name: tmp-volume
-          emptyDir:
-            medium: Memory
-            sizeLimit: 32Mi
         - name: run-volume
           emptyDir:
             medium: Memory

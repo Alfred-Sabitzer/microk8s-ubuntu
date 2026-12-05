@@ -102,13 +102,12 @@ persistence:
   source:
     enabled: true
     bucketName: velero-bucket-name
-  # This is a nfs-mount on the host, which is used for the backups
-  backups:
+  # Standard Persistent Volume Claim for temporary files
+  temp:
     enabled: true
-    accessMode: ReadWriteMany
-    size: 10Gi
-    server: ""
-    path: ""
+    accessMode: ReadWriteOnce
+    size: 20Gi
+    storageClassName: ceph-rbd
 
 nodeSelector: {}
 
