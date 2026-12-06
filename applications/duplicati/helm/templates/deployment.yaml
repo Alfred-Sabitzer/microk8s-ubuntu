@@ -11,6 +11,9 @@ spec:
   selector:
     matchLabels:
       {{- include "duplicati.SelectorLabels" . | nindent 6 }}
+  replicas: 1
+  strategy:
+    type: Recreate      
   template:
     metadata:
       {{- with .Values.podAnnotations }}
