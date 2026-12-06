@@ -34,38 +34,6 @@ main() {
 
   case "$ACTION" in
     install|redeploy)
-      # get info from the secret in Veleros Namespace
-      export DUPLICATI_SECRET_NAME=$(sudo microk8s kubectl get secret -n "velero" | grep velero-s3-credentials | awk '{print $1}')
-      export DUPLICATI_SECRET_KEY=$(sudo microk8s kubectl get secret "$DUPLICATI_SECRET_NAME" -n "velero" -o jsonpath='{.data.BucketInfo}' | base64 --decode)
-
-      export DUPLICATI_BUCKET_NAME=$(jq -r '.spec.bucketName' <<< "$DUPLICATI_SECRET_KEY")
-      export DUPLICATI_ENDPOINT=$(jq -r '.spec.secretS3.endpoint' <<< "$DUPLICATI_SECRET_KEY")
-
-      export DUPLICATI_ACCESS_KEY=$(jq -r '.spec.secretS3.accessKeyID' <<< "$DUPLICATI_SECRET_KEY")
-      export DUPLICATI_SECRET_KEY=$(jq -r '.spec.secretS3.accessSecretKey' <<< "$DUPLICATI_SECRET_KEY")
-
-      cat << EOF | ${KUBECTL} apply -f -
-      apiVersion: v1
-      kind: Secret
-      type: Opaque
-      metadata:
-        name: ${DUPLICATI_BUCKET_NAME}
-        namespace: $TARGET_NAMESPACE
-        labels:
-          bucket: ${DUPLICATI_BUCKET_NAME}
-      data:
-        accessKeyID: $(echo -n ${DUPLICATI_ACCESS_KEY} | base64)
-        endpoint: $(echo -n ${DUPLICATI_ENDPOINT} | base64)
-        region: $(echo -n "default" | base64)
-        secretAccessKey: $(echo -n ${DUPLICATI_SECRET_KEY} | base64)
-EOF
-
-      until ${KUBECTL} get secret -n "$TARGET_NAMESPACE" ${DUPLICATI_BUCKET_NAME} &>/dev/null; do
-          echo "Waiting for Secret ${DUPLICATI_BUCKET_NAME}..."
-          sleep 5
-      done
-      echo "Secret ${DUPLICATI_BUCKET_NAME} exists!"  
-
       "${HELM[@]}" upgrade --install "$RELEASE_NAME" "$SCRIPT_DIR" \
         --namespace "$TARGET_NAMESPACE" \
         --create-namespace \
@@ -79,11 +47,7 @@ EOF
         --set "istio.enabled=true" \
         --set "istio.gateway=istio-gateways/slainte-at" \
         --set "istio.host=${project}.${K8S_ENVIRONMENT}.slainte.at" \
-        --set "autoscaling.enabled=false" \
-        --set "persistence.config.enabled=true" \
-        --set "persistence.source.enabled=true" \
-        --set "persistence.source.bucketName=${DUPLICATI_BUCKET_NAME}" \
-        --set "persistence.backups.enabled=false" 
+        --set "persistence.config.enabled=true" 
       ;;
     delete)
       "${HELM[@]}" uninstall --ignore-not-found --namespace "$TARGET_NAMESPACE" "$RELEASE_NAME"

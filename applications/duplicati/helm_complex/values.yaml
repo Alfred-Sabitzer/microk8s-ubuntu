@@ -1,0 +1,132 @@
+replicaCount: 1
+
+image:
+  registry: harbor.test.slainte.at
+  project: duplicati
+  repository: duplicati
+  tag: "20261121"
+  digest: ""
+  pullPolicy: IfNotPresent
+  pullSecrets:
+    - harbor-pull
+
+buildInfo:
+  tool: podman
+
+deployment:
+  enabled: true
+  restartPolicy: Always
+
+# Default values for duplicati.
+# This is a YAML-formatted file.
+# Declare variables to be passed into your templates.
+
+nameOverride: "duplicati"
+fullnameOverride: "duplicati"
+
+serviceAccount:
+  # Specifies whether a service account should be created
+  create: false
+  # Annotations to add to the service account
+  annotations: {}
+  # The name of the service account to use.
+  # If not set and create is true, a name is generated using the fullname template
+  name: "duplicati-sa"
+
+podAnnotations: {}
+
+podSecurityContext: {}
+  # runAsNonRoot: true
+  # runAsUser: 1000
+  # runAsGroup: 1000
+  # fsGroup: 1000
+  # fsGroupChangePolicy: OnRootMismatch
+  # seccompProfile:
+  #   type: RuntimeDefault
+
+containerSecurityContext: {}
+  # allowPrivilegeEscalation: false
+  # readOnlyRootFilesystem: true
+  # privileged: false
+  # runAsNonRoot: true
+  # runAsUser: 1000
+  # capabilities:
+  #   drop:
+  #     - ALL
+
+service:
+  type: ClusterIP
+  port: 8200
+  # ClusterIP or LoadBalancer
+
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+    # kubernetes.io/ingress.class: nginx
+    # kubernetes.io/tls-acme: "true"
+  hosts:
+    - host: chart-example.local
+      paths:
+        - path: /
+          pathType: ImplementationSpecific
+  tls: []
+  #  - secretName: chart-example-tls
+  #    hosts:
+  #      - chart-example.local
+
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 512Mi
+  limits:
+    cpu: 500m
+    memory: 1Gi    
+
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 100
+  targetCPUUtilizationPercentage: 80
+  targetMemoryUtilizationPercentage: 80
+
+persistence:
+  # Standard Persistent Volume Claim for Config and Backups
+  config:
+    enabled: true
+    accessMode: ReadWriteOnce
+    size: 10Gi
+    storageClassName: ceph-rbd
+  # This is an already existing bucket claim and access for the backups, which is created by Velero
+  source:
+    enabled: true
+    bucketName: velero-bucket-name
+  # Standard Persistent Volume Claim for temporary files
+  temp:
+    enabled: true
+    accessMode: ReadWriteOnce
+    size: 20Gi
+    storageClassName: ceph-rbd
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity: {}
+
+hpa:
+  enabled: false
+  minReplicas: 2
+  maxReplicas: 5
+
+  cpu:
+    averageUtilization: 75
+
+  memory:
+    averageValue: 150Mi
+
+istio:
+  enabled: false
+  gateway: "istio-gateways/slainte-at"
+  host: "duplicati.test.slainte.at"

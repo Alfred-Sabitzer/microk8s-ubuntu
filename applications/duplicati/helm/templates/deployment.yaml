@@ -8,9 +8,6 @@ metadata:
   labels:
     {{- include "duplicati.labels" . | nindent 4 }}
 spec:
-  {{- if not .Values.autoscaling.enabled }}
-  replicas: {{ .Values.replicaCount }}
-  {{- end }}
   selector:
     matchLabels:
       {{- include "duplicati.SelectorLabels" . | nindent 6 }}
@@ -81,36 +78,12 @@ spec:
             - name: config
               mountPath: /config
             {{- end }}
-            {{- if .Values.persistence.source.enabled }}
-            - name: source
-              mountPath: /source
-            {{- end }}
-            {{- if .Values.persistence.temp.enabled }}
-            - name: tmp-volume
-              mountPath: /tmp
-            {{- end }}
-            - name: run-volume
-              mountPath: /run
       volumes:
         {{- if .Values.persistence.config.enabled }}
         - name: config
           persistentVolumeClaim:
             claimName: pvc-duplicati-config
         {{- end }}
-        {{- if .Values.persistence.temp.enabled }}
-        - name: tmp-volume
-          persistentVolumeClaim:
-            claimName: pvc-duplicati-tmp
-        {{- end }}
-        {{- if .Values.persistence.source.enabled }}
-        - name: source
-          persistentVolumeClaim:
-            claimName: {{ .Values.persistence.source.bucketName }}
-        {{- end }}
-        - name: run-volume
-          emptyDir:
-            medium: Memory
-            sizeLimit: 16Mi
       {{- with .Values.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}
