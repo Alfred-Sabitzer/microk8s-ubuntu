@@ -74,15 +74,15 @@ spec:
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
           volumeMounts:
-            {{- if .Values.persistence.config.enabled }}
-            - name: config
-              mountPath: /config
+            {{- if .Values.persistence.data.enabled }}
+            - name: data
+              mountPath: /data
             {{- end }}
       volumes:
-        {{- if .Values.persistence.config.enabled }}
-        - name: config
+        {{- if .Values.persistence.data.enabled }}
+        - name: data
           persistentVolumeClaim:
-            claimName: pvc-duplicati-config
+            claimName: pvc-duplicati-data
         {{- end }}
       {{- with .Values.nodeSelector }}
       nodeSelector:

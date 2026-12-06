@@ -47,7 +47,7 @@ main() {
         --set "istio.enabled=true" \
         --set "istio.gateway=istio-gateways/slainte-at" \
         --set "istio.host=${project}.${K8S_ENVIRONMENT}.slainte.at" \
-        --set "persistence.config.enabled=true" 
+        --set "persistence.data.enabled=true" 
       ;;
     delete)
       "${HELM[@]}" uninstall --ignore-not-found --namespace "$TARGET_NAMESPACE" "$RELEASE_NAME"

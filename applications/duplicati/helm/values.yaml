@@ -68,8 +68,8 @@ resources:
     memory: 1Gi    
 
 persistence:
-  # Standard Persistent Volume Claim for Config and Backups
-  config:
+  # Standard Persistent Volume Claim for data and Backups
+  data:
     enabled: true
     accessMode: ReadWriteOnce
     size: 10Gi
