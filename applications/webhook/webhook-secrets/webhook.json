@@ -1,15 +1,5 @@
 {
   "listen_addr": "0.0.0.0:8080",
   "nc_url": "https://slainte.wolkesicher.de",
-  "room_token": "7uujbvg9",
-  "bot_user": "WebHook",
-  "bot_pass": "oDBAW-7QHWk-TJETM-JC4de-6cDea",
-  "smtp_host": "mail.eclipso.de",
-  "smtp_port": "587",
-  "smtp_user": "Mrv9ojanxvdJ@eclipso.at",
-  "smtp_pass": "$YTXc3RhSMs~oLzm9^b4ZbCm9$Ldw^ptyYQXEuq#",
-  "recipient": "alfred@thundermail.com",
-  "public_key_path": "./webhook-secrets/gpg.pub",
-  "private_key_path": "./webhook-secrets/gpg.priv",
-  "private_key_pass": "go.webhook@slainte.at"
+
 }
