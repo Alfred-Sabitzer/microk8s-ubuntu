@@ -133,6 +133,7 @@ func main() {
 	// Alertmanager webhook endpoints
 	http.HandleFunc("/webhook/nextcloud", nextcloudHandler)
 	http.HandleFunc("/webhook/email", emailHandler)
+	http.HandleFunc("/webhook/test", TestHandler)
 
 	log.Printf("Starting webhook server on %s...", cfg.ListenAddr)
 	log.Fatal(http.ListenAndServe(cfg.ListenAddr, nil))
@@ -376,4 +377,30 @@ func sendPGPMimeEmail(encryptedArmoredBlock string) error {
 	// os.WriteFile("debug_email.eml", fullMessage, 0644)
 
 	return smtp.SendMail(addr, auth, cfg.SmtpUser, []string{cfg.Recipient}, fullMessage)
+}
+
+// --- TEST HANDLER ---
+func TestHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	var payload json.RawMessage
+
+	if err := json.NewDecoder(r.Body).Decode(&payload); err != nil {
+		webhooksTotal.WithLabelValues("email", "bad_request").Inc()
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+
+	var prettyJSON bytes.Buffer
+	if err := json.Indent(&prettyJSON, payload, "", "  "); err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+
+	log.Printf("TestHandler called with payload:\n%s", prettyJSON.String())
+
+	w.WriteHeader(http.StatusOK)
 }

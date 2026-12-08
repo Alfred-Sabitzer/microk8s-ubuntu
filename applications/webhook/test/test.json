@@ -1,0 +1,21 @@
+{
+  "status": "firing",
+  "commonLabels": {
+    "alertname": "WebhookTest",
+    "severity": "critical"
+  },
+  "alerts": [
+    {
+      "status": "firing",
+      "labels": {
+        "alertname": "WebhookTest",
+        "instance": "localhost"
+      },
+      "annotations": {
+        "summary": "Test alert from test-webhooks.sh",
+        "description": "Test delivery to the configured webhook integrations."
+      },
+      "startsAt": "2026-12-07T15:00:00Z"
+    }
+  ]
+}

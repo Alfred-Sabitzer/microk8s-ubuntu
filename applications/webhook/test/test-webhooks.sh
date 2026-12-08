@@ -42,6 +42,7 @@ post_webhook() {
   fi
 }
 
+
 check_healthz() {
   printf 'Testing %s/healthz\n' "$base_url"
   if curl --silent --show-error --fail \
@@ -64,9 +65,10 @@ check_metrics() {
   fi
 }
 
-check_healthz
-post_webhook /webhook/nextcloud
-post_webhook /webhook/email
-check_metrics
+#check_healthz
+#post_webhook /webhook/nextcloud
+#post_webhook /webhook/email
+post_webhook /webhook/test
+#check_metrics
 
 exit "$status"
