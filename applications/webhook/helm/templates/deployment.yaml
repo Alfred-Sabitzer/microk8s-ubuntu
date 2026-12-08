@@ -13,7 +13,7 @@ spec:
       {{- include "webhook.SelectorLabels" . | nindent 6 }}
   replicas: 1
   strategy:
-    type: Recreate      
+    type: RollingUpdate   
   template:
     metadata:
       {{- with .Values.podAnnotations }}
@@ -43,25 +43,6 @@ spec:
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           securityContext:
             {{- toYaml .Values.containerSecurityContext | nindent 12 }}
-          env:
-            - name: TZ
-              value: "Europe/Vienna"
-            - name: webhook__ALLOW_INSECURE_DATAFOLDER
-              value: "true"
-            - name: webhook__WEBSERVICE_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: webhook-webservice-password
-                  key: password
-            - name: webhook__DISABLE_DB_ENCRYPTION
-              value: "false"
-            - name: SETTINGS_ENCRYPTION_KEY
-              valueFrom:
-                secretKeyRef:
-                  name: settings-encryption-key
-                  key: password
-            - name: webhook__WEBSERVICE_ALLOWED_HOSTNAMES
-              value: {{ .Values.istio.host }}
           ports:
             - name: http
               containerPort: {{ .Values.service.port }}
@@ -76,17 +57,24 @@ spec:
               port: http
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
-          volumeMounts:
-            {{- if .Values.persistence.data.enabled }}
-            - name: data
-              mountPath: /data
-            {{- end }}
+          volumeMounts:            
+            - name: tmp-volume
+              mountPath: /tmp
+            - name: webhook-secrets
+              mountPath: /
+              readOnly: true
       volumes:
-        {{- if .Values.persistence.data.enabled }}
-        - name: data
-          persistentVolumeClaim:
-            claimName: pvc-webhook-data
-        {{- end }}
+        - name: tmp-volume
+          emptyDir:
+            medium: Memory
+            sizeLimit: 32Mi
+        - name: webhook-secrets
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: webhook
+              filePermission: "0400"            
       {{- with .Values.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}

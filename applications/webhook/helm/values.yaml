@@ -2,8 +2,8 @@ replicaCount: 1
 
 image:
   registry: harbor.test.slainte.at
-  project: duplicati
-  repository: duplicati
+  project: webhook
+  repository: webhook
   tag: "20261121"
   digest: ""
   pullPolicy: IfNotPresent
@@ -17,12 +17,12 @@ deployment:
   enabled: true
   restartPolicy: Always
 
-# Default values for duplicati.
+# Default values for webhook.
 # This is a YAML-formatted file.
 # Declare variables to be passed into your templates.
 
-nameOverride: "duplicati"
-fullnameOverride: "duplicati"
+nameOverride: "webhook"
+fullnameOverride: "webhook"
 
 serviceAccount:
   # Specifies whether a service account should be created
@@ -31,28 +31,28 @@ serviceAccount:
   annotations: {}
   # The name of the service account to use.
   # If not set and create is true, a name is generated using the fullname template
-  name: "duplicati-sa"
+  name: "webhook-sa"
 
 podAnnotations: {}
 
-podSecurityContext: {}
-  # runAsNonRoot: true
-  # runAsUser: 1000
-  # runAsGroup: 1000
-  # fsGroup: 1000
-  # fsGroupChangePolicy: OnRootMismatch
-  # seccompProfile:
-  #   type: RuntimeDefault
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  runAsGroup: 1000
+  fsGroup: 1000
+  fsGroupChangePolicy: OnRootMismatch
+  seccompProfile:
+    type: RuntimeDefault
 
-containerSecurityContext: {}
-  # allowPrivilegeEscalation: false
-  # readOnlyRootFilesystem: true
-  # privileged: false
-  # runAsNonRoot: true
-  # runAsUser: 1000
-  # capabilities:
-  #   drop:
-  #     - ALL
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  privileged: false
+  runAsNonRoot: true
+  runAsUser: 1000
+  capabilities:
+    drop:
+      - ALL
 
 service:
   type: ClusterIP
@@ -67,21 +67,8 @@ resources:
     cpu: 500m
     memory: 1Gi    
 
-persistence:
-  # Standard Persistent Volume Claim for data and Backups
-  data:
-    enabled: true
-    accessMode: ReadWriteOnce
-    size: 10Gi
-    storageClassName: ceph-rbd
-
 nodeSelector: {}
 
 tolerations: []
 
 affinity: {}
-
-istio:
-  enabled: false
-  gateway: "istio-gateways/slainte-at"
-  host: "duplicati.test.slainte.at"

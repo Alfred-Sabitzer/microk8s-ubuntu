@@ -3,7 +3,7 @@
 set -Eeuo pipefail
 
 ACTION="${1:-check}"
-ENVIRONMENT_FILE="${2:-duplicati.env}"
+ENVIRONMENT_FILE="${2:-webhook.env}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 log() {
@@ -24,11 +24,11 @@ main() {
   # shellcheck disable=SC1090
   source "$ENVIRONMENT_FILE"
 
-  : "${TARGET_NAMESPACE:=duplicati}"
-  : "${RELEASE_NAME:=duplicati}"
+  : "${TARGET_NAMESPACE:=webhook}"
+  : "${RELEASE_NAME:=webhook}"
   : "${tag:=latest}"
-  : "${project:=duplicati}"
-  : "${image:=duplicati}"
+  : "${project:=webhook}"
+  : "${image:=webhook}"
   : "${digest:=}"
   : "${HARBOR_LINK:=harbor.test.slainte.at}"
 
@@ -42,12 +42,7 @@ main() {
         --set "image.project=$project" \
         --set "image.repository=$image" \
         --set "image.digest=$digest" \
-        --set "buildInfo.tool=$build" \
-        --set "istio.enabled=true" \
-        --set "istio.enabled=true" \
-        --set "istio.gateway=istio-gateways/slainte-at" \
-        --set "istio.host=${project}.${K8S_ENVIRONMENT}.slainte.at" \
-        --set "persistence.data.enabled=true" 
+        --set "buildInfo.tool=$build" 
       ;;
     delete)
       "${HELM[@]}" uninstall --ignore-not-found --namespace "$TARGET_NAMESPACE" "$RELEASE_NAME"
