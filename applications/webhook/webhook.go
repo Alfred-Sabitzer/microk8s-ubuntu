@@ -265,13 +265,15 @@ func emailHandler(w http.ResponseWriter, r *http.Request) {
 	innerMIME.WriteString(fmt.Sprintf("Status:   %s\r\n", status))
 	innerMIME.WriteString(fmt.Sprintf("Severity: %s\r\n", severity))
 	innerMIME.WriteString(fmt.Sprintf("Alert:    %s\r\n", alertname))
-	innerMIME.WriteString(strings.Repeat("-", 40) + "\r\n")
+	innerMIME.WriteString(strings.Repeat("-", 40))
+	innerMIME.WriteString("\r\n")
 
 	for _, alert := range payload.Alerts {
 		innerMIME.WriteString(fmt.Sprintf("Instance: %s\r\n", alert.Labels["instance"]))
 		innerMIME.WriteString(fmt.Sprintf("StartsAt: %s\r\n", alert.StartsAt))
 		innerMIME.WriteString(fmt.Sprintf("Details:  %s\r\n", alert.Annotations["description"]))
-		innerMIME.WriteString(strings.Repeat("-", 40) + "\r\n")
+		innerMIME.WriteString(strings.Repeat("-", 40))
+		innerMIME.WriteString("\r\n")
 	}
 
 	innerMIME.WriteString("\r\n")
@@ -401,9 +403,11 @@ func duplicatiHandler(w http.ResponseWriter, r *http.Request) {
 	innerMIME.WriteString("Content-Type: text/plain; charset=\"UTF-8\"\r\n")
 	innerMIME.WriteString("Content-Transfer-Encoding: 8bit\r\n\r\n")
 	innerMIME.WriteString("\r\nJSON Payload:\r\n\r\n")
-	innerMIME.WriteString(strings.Repeat("-", 40) + "\r\n")
+	innerMIME.WriteString(strings.Repeat("-", 40))
+	innerMIME.WriteString("\r\n")
 	innerMIME.WriteString(fmt.Sprintf("%s\r\n", prettyJSON.String()))
-	innerMIME.WriteString(strings.Repeat("-", 40) + "\r\n")
+	innerMIME.WriteString(strings.Repeat("-", 40))
+	innerMIME.WriteString("\r\n")
 	innerMIME.WriteString("\r\n")
 	innerMIME.WriteString("--mpm2--\r\n")
 	innerMIME.WriteString("\r\n")
