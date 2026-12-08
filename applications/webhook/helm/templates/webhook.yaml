@@ -20,12 +20,12 @@ spec:
         - objectName: notes
           secretPath: secret/data/webhook/webhook
           secretKey: notes
-        - objectName: config.json
-          secretPath: secret/data/webhook/webhook
-          secretKey: config.json
         - objectName: gpg.priv
           secretPath: secret/data/webhook/webhook
           secretKey: gpg.priv
         - objectName: gpg.pub
           secretPath: secret/data/webhook/webhook
           secretKey: gpg.pub
+        - objectName: webhook.json
+          secretPath: secret/data/webhook/webhook
+          secretKey: webhook.json

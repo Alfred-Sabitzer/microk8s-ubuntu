@@ -68,6 +68,7 @@ spec:
           "rook-ceph-system",
           "rook-ceph-external",
           "velero",
-          "velero-ui"
+          "velero-ui",
+          "webhook"
         ]
 ---

@@ -5,8 +5,8 @@ FROM harbor.test.slainte.at/dockerhub/golang:alpine AS golang
 WORKDIR /app
 # Copy the source code. Note the slash at the end, as explained in
 # https://docs.docker.com/reference/dockerfile/#copy
-COPY . ./
-RUN chmod 755 *.sh
+COPY ./*.go ./
+COPY ./webhook-secrets ./webhook-secrets
 # timezone support
 ENV TZ=Europe/Vienna
 RUN apk add --update tzdata &&\
@@ -17,9 +17,15 @@ RUN apk add --update tzdata &&\
 ENV CGO_ENABLED=0
 ENV GOOS=linux
 # Build go executeable
-RUN /bin/sh /app/go.sh
+RUN rm -f ./webhook
+RUN mod init webhook
+RUN go mod tidy
+RUN go mod download
+RUN go mod verify
+RUN go build -a -ldflags '-extldflags "-static"' -o ./webhook webhook.go
+RUN chmod 755 *.sh
 # Create small deployable Image  -- No Variable Substitution
-FROM scratch  AS run-stage
+FROM harbor.test.slainte.at/dockerhub/scratch  AS run-stage
 #
 LABEL maintainer="webhook@slainte.at"
 LABEL Description="Send encrypted messages to nextcloud talk rooms or via email using a webhook. This image is based on scratch and contains a statically compiled go binary."
