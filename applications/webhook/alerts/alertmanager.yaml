@@ -1,0 +1,50 @@
+global:
+  resolve_timeout: 5m
+  # Native SMTP fallback settings (used only when the webhook is down)
+  smtp_smarthost: 'mail.yourdomain.at:587'
+  smtp_from: 'alerts@yourdomain.at'
+  smtp_auth_username: 'alerts@yourdomain.at'
+  smtp_auth_password: 'YOUR_SMTP_PASSWORD'
+  smtp_require_tls: true
+
+route:
+  receiver: 'email-webhook'
+  group_by: ['alertname', 'severity']
+  group_wait: 10s
+  group_interval: 1m
+  repeat_interval: 4h
+
+  routes:
+    # 1. HIGHEST PRIORITY: Bypass broken webhook and send native plain email
+    - matchers:
+        - fallback="true"
+      receiver: 'plain-email-fallback'
+      # No 'continue: true' here so it stops and does not hit the broken webhook
+
+    # 2. Normal critical alerts -> Nextcloud Talk + PGP Email
+    - matchers:
+        - severity="critical"
+      receiver: 'nextcloud-talk-webhook'
+      continue: true
+
+receivers:
+  # Native Alertmanager SMTP receiver (Fallback only)
+  - name: 'plain-email-fallback'
+    email_configs:
+      - to: 'admin@yourdomain.at'
+        send_resolved: true
+        require_tls: true
+        headers:
+          Subject: '[FALLBACK - UNENCRYPTED] {{ .CommonLabels.alertname }}'
+
+  # Standard PGP/MIME Webhook
+  - name: 'email-webhook'
+    webhook_configs:
+      - url: 'http://127.0.0'
+        send_resolved: true
+
+  # Critical Nextcloud Talk Webhook
+  - name: 'nextcloud-talk-webhook'
+    webhook_configs:
+      - url: 'http://127.0.0'
+        send_resolved: true

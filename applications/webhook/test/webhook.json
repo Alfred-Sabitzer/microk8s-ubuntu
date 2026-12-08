@@ -1,0 +1,15 @@
+{
+  "listen_addr": "127.0.0.1:8080",
+  "nc_url": "test",
+  "room_token": "test",
+  "bot_user": "test",
+  "bot_pass": "test",
+  "smtp_host": "test",
+  "smtp_port": "587",
+  "smtp_user": "test",
+  "smtp_pass": "test",
+  "recipient": "test",
+  "public_key_path": "./test/gpg.pub",
+  "private_key_path": "./test/gpg.priv",
+  "private_key_pass": "test"
+}

@@ -1,0 +1,24 @@
+groups:
+  - name: webhook_self_monitoring
+    rules:
+      # 1. The Go binary is down or unreachable
+      - alert: WebhookServiceDown
+        expr: up{job="alertmanager-webhook"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          fallback: "true"
+        annotations:
+          summary: "Alertmanager Webhook service is DOWN"
+          description: "The Go webhook service on {{ $labels.instance }} is unreachable. Encrypted emails and Nextcloud alerts are currently failing."
+
+      # 2. The Go binary is running, but SMTP or Nextcloud API calls are failing
+      - alert: WebhookDeliveryFailed
+        expr: increase(alertmanager_webhook_requests_total{status="error"}[5m]) > 0
+        for: 1m
+        labels:
+          severity: critical
+          fallback: "true"
+        annotations:
+          summary: "Alertmanager Webhook delivery errors ({{ $labels.channel }})"
+          description: "The webhook service encountered errors sending alerts via {{ $labels.channel }} in the last 5 minutes."
