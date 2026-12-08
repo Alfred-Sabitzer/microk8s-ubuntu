@@ -56,7 +56,7 @@ containerSecurityContext:
 
 service:
   type: ClusterIP
-  port: 8200
+  port: 8800
   # ClusterIP or LoadBalancer
 
 resources:
@@ -65,7 +65,7 @@ resources:
     memory: 512Mi
   limits:
     cpu: 500m
-    memory: 1Gi    
+    memory: 1G
 
 nodeSelector: {}
 

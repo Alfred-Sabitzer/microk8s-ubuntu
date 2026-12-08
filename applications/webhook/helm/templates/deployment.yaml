@@ -13,7 +13,7 @@ spec:
       {{- include "webhook.SelectorLabels" . | nindent 6 }}
   replicas: 1
   strategy:
-    type: RollingUpdate   
+    type: RollingUpdate
   template:
     metadata:
       {{- with .Values.podAnnotations }}
@@ -57,11 +57,11 @@ spec:
               port: http
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
-          volumeMounts:            
+          volumeMounts:
             - name: tmp-volume
               mountPath: /tmp
             - name: webhook-secrets
-              mountPath: /
+              mountPath: /webhook-secrets
               readOnly: true
       volumes:
         - name: tmp-volume
@@ -74,7 +74,7 @@ spec:
             readOnly: true
             volumeAttributes:
               secretProviderClass: webhook
-              filePermission: "0400"            
+              filePermission: "0400"
       {{- with .Values.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}

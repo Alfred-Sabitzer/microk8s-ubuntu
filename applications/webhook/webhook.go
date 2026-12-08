@@ -73,7 +73,7 @@ func loadConfig() {
 		PrivateKeyPath: "/etc/alertmanager/server_privkey.asc",
 	}
 
-	configPath := getEnv("CONFIG_FILE", "./webhook.json")
+	configPath := getEnv("CONFIG_FILE", "./webhook-secrets/webhook.json")
 	data, err := os.ReadFile(configPath)
 	if err != nil {
 		log.Fatalf("Failed to read config file %s: %v", configPath, err)
