@@ -31,8 +31,10 @@ COPY --from=golang /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs
 COPY --from=golang /etc/passwd /etc/passwd
 COPY --from=golang /etc/group /etc/group
 COPY --from=golang /app/webhook /.
+# Config and Secrets
+COPY --from=golang /app/webhook-secrets /webhook-secrets
 # Port we are listening
-EXPOSE 8080
+EXPOSE 8800
 # Run - No Varaible Substituion (and in scratch, there is no shell)
 ENTRYPOINT [ "/webhook" ]
 # No Healthcheck with Podman
