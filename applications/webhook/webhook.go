@@ -133,6 +133,7 @@ func main() {
 	// Alertmanager webhook endpoints
 	http.HandleFunc("/webhook/nextcloud", nextcloudHandler)
 	http.HandleFunc("/webhook/email", emailHandler)
+	http.HandleFunc("/webhook/duplicati", duplicatiHandler)
 	http.HandleFunc("/webhook/test", TestHandler)
 
 	log.Printf("Starting webhook server on %s...", cfg.ListenAddr)
@@ -220,6 +221,7 @@ func sendToNextcloud(message string) error {
 	}
 	return nil
 }
+
 
 // --- EMAIL & SIGNED PGP/MIME HANDLER ---
 func emailHandler(w http.ResponseWriter, r *http.Request) {
@@ -313,6 +315,130 @@ func emailHandler(w http.ResponseWriter, r *http.Request) {
 
 
 	// log.Printf("EmailHandler encrypted: %v", encryptedSignedMIME)
+
+	// 4. Send as RFC 3156 PGP/MIME email
+	if err := sendPGPMimeEmail(encryptedSignedMIME); err != nil {
+		log.Printf("SMTP error: %v", err)
+		webhooksTotal.WithLabelValues("email", "error").Inc()
+		http.Error(w, "Failed to send email", http.StatusInternalServerError)
+		return
+	}
+
+	webhooksTotal.WithLabelValues("email", "success").Inc()
+	w.WriteHeader(http.StatusOK)
+}
+
+// --- DUPLICATI HANDLER ---
+type duplicatiExtra struct {
+	OperationName             string  `json:"OperationName"`
+	BackupName                string  `json:"backup-name"`
+	BackupID                  string  `json:"backup-id"`
+	MachineID                 string  `json:"machine-id"`
+	MachineName               string  `json:"machine-name"`
+	OperatingSystem           string  `json:"operating-system"`
+	InstallationType           string  `json:"installation-type"`
+	EntryAssembly              string  `json:"entry-assembly"`
+	DestinationType            string  `json:"destination-type"`
+	NextScheduledRun           *string `json:"next-scheduled-run"`
+	UpdateChannel              string  `json:"update-channel"`
+	OperatingSystemDetailed    string  `json:"operating-system-detailed"`
+	DestinationHostSuffix      *string `json:"destination-host-suffix"`
+}
+
+type duplicatiPayload struct {
+	Extra duplicatiExtra `json:"Extra"`
+}
+
+// --- EMAIL & SIGNED PGP/MIME HANDLER for DUPLICATI ---
+func duplicatiHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	var payload json.RawMessage
+	if err := json.NewDecoder(r.Body).Decode(&payload); err != nil {
+		webhooksTotal.WithLabelValues("email", "bad_request").Inc()
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+	var prettyJSON bytes.Buffer
+	if err := json.Indent(&prettyJSON, payload, "", "  "); err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+	// log.Printf("duplicatiHandler called with payload:\n%s", prettyJSON.String())
+
+	var duplicatipayload duplicatiPayload
+
+	if err := json.Unmarshal(payload, &duplicatipayload); err != nil {
+		log.Printf("JSON parse error: %v", err)
+		return
+	}
+
+	log.Printf("Backup Name: %s", duplicatipayload.Extra.BackupName)
+	log.Printf("Machine: %s", duplicatipayload.Extra.MachineName)
+	log.Printf("Backup ID: %s", duplicatipayload.Extra.BackupID)
+	log.Printf("Operation: %s", duplicatipayload.Extra.OperationName)
+	
+	// 1. Build inner MIME part
+	var innerMIME strings.Builder
+
+	subject := fmt.Sprintf("Duplicati Backup Report for %s %s %s", duplicatipayload.Extra.BackupName, duplicatipayload.Extra.MachineName, duplicatipayload.Extra.OperationName)
+	innerMIME.WriteString("Content-Type: multipart/mixed; boundary=\"mpm\"; charset=\"UTF-8\";\r\n")
+	innerMIME.WriteString(" protected-headers=\"v1\"; hp=\"cipher\"\r\n")
+	innerMIME.WriteString("MIME-Version: 1.0\r\n")
+	innerMIME.WriteString("Content-Language: de-AT\r\n")
+	innerMIME.WriteString(fmt.Sprintf("To: %s\r\n",cfg.Recipient))
+	innerMIME.WriteString(fmt.Sprintf("From: %s\r\n",cfg.SmtpUser))
+	innerMIME.WriteString(fmt.Sprintf("Date: %s\r\n",time.Now().Format(time.RFC1123Z)))
+	innerMIME.WriteString(fmt.Sprintf("Subject: %s\r\n", subject))
+	innerMIME.WriteString("\r\n")
+	innerMIME.WriteString("--mpm\r\n")
+	innerMIME.WriteString("Content-Type: multipart/mixed; boundary=\"mpm2\"\r\n")
+	innerMIME.WriteString("\r\n")
+	innerMIME.WriteString("--mpm2\r\n")
+	innerMIME.WriteString("Content-Type: text/plain; charset=\"UTF-8\"\r\n")
+	innerMIME.WriteString("Content-Transfer-Encoding: 8bit\r\n\r\n")
+	innerMIME.WriteString("\r\nJSON Payload:\r\n\r\n")
+	innerMIME.WriteString(strings.Repeat("-", 40) + "\r\n")
+	innerMIME.WriteString(fmt.Sprintf("%s\r\n", prettyJSON.String()))
+	innerMIME.WriteString(strings.Repeat("-", 40) + "\r\n")
+	innerMIME.WriteString("\r\n")
+	innerMIME.WriteString("--mpm2--\r\n")
+	innerMIME.WriteString("\r\n")
+	innerMIME.WriteString("--mpm--\r\n")
+
+	// 2. Read recipient public key & server private key
+	pubKeyBytes, err := os.ReadFile(cfg.PublicKeyPath)
+	if err != nil {
+		log.Printf("Failed to read public key: %v", err)
+		webhooksTotal.WithLabelValues("email", "error").Inc()
+		http.Error(w, "Internal encryption error", http.StatusInternalServerError)
+		return
+	}
+
+	privKeyBytes, err := os.ReadFile(cfg.PrivateKeyPath)
+	if err != nil {
+		log.Printf("Failed to read private key: %v", err)
+		webhooksTotal.WithLabelValues("email", "error").Inc()
+		http.Error(w, "Internal signing error", http.StatusInternalServerError)
+		return
+	}
+
+	// 3. Sign with server private key AND encrypt with recipient public key
+	encryptedSignedMIME, err := helper.EncryptSignMessageArmored(
+		string(pubKeyBytes),
+		string(privKeyBytes),
+		[]byte(cfg.PrivateKeyPass),
+		innerMIME.String(),
+	)
+	if err != nil {
+		log.Printf("PGP encrypt+sign failed: %v", err)
+		webhooksTotal.WithLabelValues("email", "error").Inc()
+		http.Error(w, "Encryption/Signing failed", http.StatusInternalServerError)
+		return
+	}
 
 	// 4. Send as RFC 3156 PGP/MIME email
 	if err := sendPGPMimeEmail(encryptedSignedMIME); err != nil {
