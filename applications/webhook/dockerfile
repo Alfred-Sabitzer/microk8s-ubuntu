@@ -18,14 +18,13 @@ ENV CGO_ENABLED=0
 ENV GOOS=linux
 # Build go executeable
 RUN rm -f ./webhook
-RUN mod init webhook
+RUN go mod init webhook
 RUN go mod tidy
 RUN go mod download
 RUN go mod verify
 RUN go build -a -ldflags '-extldflags "-static"' -o ./webhook webhook.go
-RUN chmod 755 *.sh
 # Create small deployable Image  -- No Variable Substitution
-FROM harbor.test.slainte.at/dockerhub/scratch  AS run-stage
+FROM scratch  AS run-stage
 #
 LABEL maintainer="webhook@slainte.at"
 LABEL Description="Send encrypted messages to nextcloud talk rooms or via email using a webhook. This image is based on scratch and contains a statically compiled go binary."
@@ -40,7 +39,7 @@ COPY --from=golang /app/webhook /.
 # Config and Secrets
 COPY --from=golang /app/webhook-secrets /webhook-secrets
 # Port we are listening
-EXPOSE 8800
+EXPOSE 8080
 # Run - No Varaible Substituion (and in scratch, there is no shell)
 ENTRYPOINT [ "/webhook" ]
 # No Healthcheck with Podman

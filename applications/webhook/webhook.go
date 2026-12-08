@@ -66,11 +66,10 @@ type Config struct {
 var cfg Config
 
 func loadConfig() {
+	// Set fixed values for the configuration
 	cfg = Config{
 		ListenAddr:     "127.0.0.1:8080",
 		SmtpPort:       "587",
-		PublicKeyPath:  "/etc/alertmanager/admin_pubkey.asc",
-		PrivateKeyPath: "/etc/alertmanager/server_privkey.asc",
 	}
 
 	configPath := getEnv("CONFIG_FILE", "./webhook-secrets/webhook.json")
@@ -83,7 +82,6 @@ func loadConfig() {
 	}
 
 	for _, field := range []struct{ name, value string }{
-		{"listen_addr", cfg.ListenAddr},
 		{"nc_url", cfg.NcURL},
 		{"room_token", cfg.RoomToken},
 		{"bot_user", cfg.BotUser},

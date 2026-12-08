@@ -56,7 +56,7 @@ containerSecurityContext:
 
 service:
   type: ClusterIP
-  port: 8800
+  port: 8080
   # ClusterIP or LoadBalancer
 
 resources:
