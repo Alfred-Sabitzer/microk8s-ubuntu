@@ -1,0 +1,31 @@
+apiVersion: secrets-store.csi.x-k8s.io/v1
+kind: SecretProviderClass
+metadata:
+  name: webhook
+  namespace: webhook
+  labels:
+    app.kubernetes.io/managed-by: keepass-to-eso-openbao-py
+  annotations:
+    keepassxc.folderPath: root-webhook
+    keepassxc.database: home-alfred-kdbx-kdbx-k8stest-kdbx
+    openbao.mount: kv
+    openbao.key: webhook-webhook
+spec:
+  provider: openbao
+  parameters:
+    openbaoAddress: http://openbao.openbao.svc:8200
+    openbaoKVVersion: '2'
+    roleName: webhook-role
+    objects: |2-
+        - objectName: notes
+          secretPath: secret/data/webhook/webhook
+          secretKey: notes
+        - objectName: config.json
+          secretPath: secret/data/webhook/webhook
+          secretKey: config.json
+        - objectName: gpg.priv
+          secretPath: secret/data/webhook/webhook
+          secretKey: gpg.priv
+        - objectName: gpg.pub
+          secretPath: secret/data/webhook/webhook
+          secretKey: gpg.pub
