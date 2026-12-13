@@ -267,7 +267,7 @@ check_metrics() {
 
 #check_healthz
 #post_webhook /webhook/nextcloud
-#post_webhook /webhook/email
+post_webhook /webhook/email
 post_duplicati /webhook/duplicati
 #post_webhook /webhook/test
 #check_metrics
