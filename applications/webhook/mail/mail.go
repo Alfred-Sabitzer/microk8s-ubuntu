@@ -1,11 +1,11 @@
-package main
+package mail
 
 import (
 	"encoding/json"
 	"log"
 	"os"
 
-	"github.com/alfred/microk8s-ubuntu/applications/webhook/shared/shared"
+	"github.com/alfred/microk8s-ubuntu/applications/webhook/shared"
 )
 
 type Config struct {
