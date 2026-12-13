@@ -12,6 +12,10 @@ import (
 	"os"
 	"strings"
 	"time"
+	"crypto/tls"
+	"mime"
+	"net"
+	"net/mail"
 
 	"github.com/ProtonMail/gopenpgp/v2/helper"
 	"github.com/prometheus/client_golang/prometheus"
@@ -121,6 +125,146 @@ type Alert struct {
 	Labels      map[string]string `json:"labels"`
 	Annotations map[string]string `json:"annotations"`
 	StartsAt    string            `json:"startsAt"`
+}
+
+func smtpTLSConfig() *tls.Config {
+	return &tls.Config{
+		ServerName: cfg.SmtpHost,
+		MinVersion: tls.VersionTLS12,
+	}
+}
+
+func connectSMTP() (*smtp.Client, error) {
+	addr := net.JoinHostPort(cfg.SmtpHost, cfg.SmtpPort)
+
+	switch cfg.SmtpPort {
+
+	case "465":
+		// Implicit TLS
+		conn, err := tls.Dial(
+			"tcp",
+			addr,
+			smtpTLSConfig(),
+		)
+		if err != nil {
+			return nil, fmt.Errorf("TLS dial failed: %w", err)
+		}
+
+		client, err := smtp.NewClient(conn, cfg.SmtpHost)
+		if err != nil {
+			conn.Close()
+			return nil, fmt.Errorf("SMTP client failed: %w", err)
+		}
+
+		log.Println("SMTP connected using implicit TLS")
+		return client, nil
+
+	case "587":
+		// SMTP + STARTTLS
+		client, err := smtp.Dial(addr)
+		if err != nil {
+			return nil, fmt.Errorf("SMTP dial failed: %w", err)
+		}
+
+		ok, _ := client.Extension("STARTTLS")
+		if !ok {
+			client.Close()
+			return nil, fmt.Errorf("SMTP server does not support STARTTLS")
+		}
+
+		if err := client.StartTLS(smtpTLSConfig()); err != nil {
+			client.Close()
+			return nil, fmt.Errorf("STARTTLS failed: %w", err)
+		}
+
+		log.Println("SMTP connected using STARTTLS")
+		return client, nil
+
+	default:
+		return nil, fmt.Errorf(
+			"unsupported SMTP port %s (use 465 or 587)",
+			cfg.SmtpPort,
+		)
+	}
+}
+
+func sendMail() error {
+	from, err := mail.ParseAddress(cfg.SmtpUser)
+	if err != nil {
+		return fmt.Errorf("invalid sender address: %w", err)
+	}
+
+	to, err := mail.ParseAddress(cfg.Recipient)
+	if err != nil {
+		return fmt.Errorf("invalid recipient address: %w", err)
+	}
+
+	client, err := connectSMTP()
+	if err != nil {
+		return err
+	}
+	defer client.Close()
+
+	// Authenticate only after TLS is established.
+	auth := smtp.PlainAuth(
+		"",
+		cfg.SmtpUser,
+		cfg.SmtpPass,
+		cfg.SmtpHost,
+	)
+
+	if err := client.Auth(auth); err != nil {
+		return fmt.Errorf("SMTP authentication failed: %w", err)
+	}
+
+	log.Println("SMTP authentication successful")
+
+	if err := client.Mail(from.Address); err != nil {
+		return fmt.Errorf("MAIL FROM failed: %w", err)
+	}
+
+	if err := client.Rcpt(to.Address); err != nil {
+		return fmt.Errorf("RCPT TO failed: %w", err)
+	}
+
+	writer, err := client.Data()
+	if err != nil {
+		return fmt.Errorf("SMTP DATA failed: %w", err)
+	}
+
+	subject := mime.QEncoding.Encode("UTF-8", "Das ist ein Test")
+
+	message := fmt.Sprintf(
+		"From: %s\r\n"+
+			"To: %s\r\n"+
+			"Subject: %s\r\n"+
+			"Date: %s\r\n"+
+			"MIME-Version: 1.0\r\n"+
+			"Content-Type: text/plain; charset=UTF-8\r\n"+
+			"Content-Transfer-Encoding: 8bit\r\n"+
+			"\r\n"+
+			"Das ist ein Test.\r\n",
+		from.Address,
+		to.Address,
+		subject,
+		time.Now().Format(time.RFC1123Z),
+	)
+
+	if _, err := writer.Write([]byte(message)); err != nil {
+		writer.Close()
+		return fmt.Errorf("writing message failed: %w", err)
+	}
+
+	if err := writer.Close(); err != nil {
+		return fmt.Errorf("sending message failed: %w", err)
+	}
+
+	if err := client.Quit(); err != nil {
+		return fmt.Errorf("SMTP QUIT failed: %w", err)
+	}
+
+	log.Println("Email successfully sent")
+	return nil
 }
 
 func main() {
@@ -422,6 +566,7 @@ func duplicatiHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	log.Printf("Private Key Path: %s", cfg.PrivateKeyPath)
 	privKeyBytes, err := os.ReadFile(cfg.PrivateKeyPath)
 	if err != nil {
 		log.Printf("Failed to read private key: %v", err)
