@@ -6,7 +6,6 @@ WORKDIR /app
 # Copy the source code. Note the slash at the end, as explained in
 # https://docs.docker.com/reference/dockerfile/#copy
 COPY ./*.go ./
-COPY ./webhook-secrets ./webhook-secrets
 # timezone support
 ENV TZ=Europe/Vienna
 RUN apk add --update tzdata &&\
@@ -19,6 +18,7 @@ ENV CGO_ENABLED=0
 ENV GOOS=linux
 # Build go executeable
 RUN rm -f ./webhook
+RUN mkdir -p ./webhook/secrets
 RUN go mod init webhook
 RUN go mod tidy
 RUN go mod download
@@ -27,6 +27,7 @@ RUN go build -a -ldflags '-extldflags "-static"' -o ./webhook webhook.go
 # Create small deployable Image  -- No Variable Substitution
 FROM scratch  AS run-stage
 #
+WORKDIR /app/webhook
 LABEL maintainer="webhook@slainte.at"
 LABEL Description="Send encrypted messages to nextcloud talk rooms or via email using a webhook. This image is based on scratch and contains a statically compiled go binary."
 LABEL http="https://github.com/Alfred-Sabitzer/microk8s-ubuntu/tree/main/applications/webhook"
@@ -36,11 +37,10 @@ COPY --from=golang /etc/timezone /etc/timezone
 COPY --from=golang /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
 COPY --from=golang /etc/passwd /etc/passwd
 COPY --from=golang /etc/group /etc/group
-COPY --from=golang /app/webhook /.
-# Config and Secrets
-COPY --from=golang /app/webhook-secrets /webhook-secrets
+COPY --from=golang /app/webhook .
+COPY --from=golang /app/webhook/secrets ./secrets
 # Port we are listening
 EXPOSE 8080
 # Run - No Varaible Substituion (and in scratch, there is no shell)
-ENTRYPOINT [ "/webhook" ]
+ENTRYPOINT [ "/app/webhook/webhook" ]
 # No Healthcheck with Podman

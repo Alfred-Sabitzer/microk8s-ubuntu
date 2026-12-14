@@ -65,7 +65,7 @@ spec:
             - name: tmp-volume
               mountPath: /tmp
             - name: webhook-secrets
-              mountPath: /app/secrets
+              mountPath: /app/webhook/secrets
               readOnly: true
       volumes:
         - name: tmp-volume
