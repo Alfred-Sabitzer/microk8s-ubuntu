@@ -265,11 +265,11 @@ check_metrics() {
   fi
 }
 
-#check_healthz
-#post_webhook /webhook/nextcloud
+check_healthz
+post_webhook /webhook/nextcloud
 post_webhook /webhook/email
 post_duplicati /webhook/duplicati
-#post_webhook /webhook/test
-#check_metrics
+post_webhook /webhook/test
+check_metrics
 
 exit "$status"
