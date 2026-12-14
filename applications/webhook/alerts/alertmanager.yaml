@@ -48,3 +48,63 @@ receivers:
     webhook_configs:
       - url: 'http://127.0.0'
         send_resolved: true
+###################################################
+
+
+global:
+  resolve_timeout: 5m
+
+  # SMTP-Konfiguration
+  smtp_smarthost: 'smtp.example.com:587'
+  smtp_from: 'prometheus@example.com'
+  smtp_auth_username: 'prometheus@example.com'
+  smtp_auth_password: 'CHANGE_ME'
+  smtp_require_tls: true
+
+route:
+  receiver: webhook
+  group_by:
+    - alertname
+    - severity
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 4h
+
+  routes:
+    # Webhook-Ausfall: ausschließlich E-Mail
+    - matchers:
+        - alertname="WebhookUnavailable"
+      receiver: webhook-failure-email
+      repeat_interval: 5m
+
+    # Severity-Routing
+    - matchers:
+        - severity="critical"
+      receiver: webhook
+
+    - matchers:
+        - severity="high"
+      receiver: webhook
+
+    - matchers:
+        - severity="medium"
+      receiver: webhook
+
+    - matchers:
+        - severity="low"
+      receiver: webhook
+
+receivers:
+
+  - name: webhook
+    webhook_configs:
+      - url: 'http://webhook-webhook.webhook.svc.cluster.local:8080'
+        send_resolved: true
+        max_alerts: 0
+
+  - name: webhook-failure-email
+    email_configs:
+      - to: 'admin@example.com'
+        send_resolved: true
+        headers:
+          Subject: '[CRITICAL] Prometheus Webhook unavailable'

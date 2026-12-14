@@ -6,7 +6,8 @@ metadata:
   labels:
     name: webhook
     kubernetes.io/metadata.name: webhook
-    istio.io/dataplane-mode: ambient
+    # istio.io/dataplane-mode: ambient
+    istio.io/dataplane-mode: none
     istio-injection: disabled
     monitoring: enabled
     # Namespaces can be labeled to enforce the Pod Security Standards. 

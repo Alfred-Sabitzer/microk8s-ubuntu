@@ -1,0 +1,48 @@
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: alertmanager-smtp
+  namespace: observability
+  labels:
+    app.kubernetes.io/managed-by: keepass-to-eso-openbao-py
+  annotations:
+    keepassxc.folderPath: root-observability
+    keepassxc.database: home-alfred-kdbx-kdbx-k8stest-kdbx
+spec:
+  secretStoreRef:
+    name: observability-eso
+    kind: SecretStore
+  refreshInterval: 24h
+  refreshPolicy: Periodic
+  target:
+    name: alertmanager-smtp
+    creationPolicy: Owner
+    deletionPolicy: Delete
+    template:
+      type: Opaque
+      metadata:
+        annotations:
+          managed-by: keepass-to-eso-openbao-py
+        labels:
+          managed-by: keepass-to-eso-openbao-py
+  data:
+    - secretKey: username
+      remoteRef:
+        key: observability/alertmanager-smtp
+        property: username
+        decodingStrategy: None
+    - secretKey: password
+      remoteRef:
+        key: observability/alertmanager-smtp
+        property: password
+        decodingStrategy: None
+    - secretKey: url
+      remoteRef:
+        key: observability/alertmanager-smtp
+        property: url
+        decodingStrategy: None
+    - secretKey: notes
+      remoteRef:
+        key: observability/alertmanager-smtp
+        property: notes
+        decodingStrategy: None

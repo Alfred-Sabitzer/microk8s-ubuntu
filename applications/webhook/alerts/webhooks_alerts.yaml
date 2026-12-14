@@ -22,3 +22,64 @@ groups:
         annotations:
           summary: "Alertmanager Webhook delivery errors ({{ $labels.channel }})"
           description: "The webhook service encountered errors sending alerts via {{ $labels.channel }} in the last 5 minutes."
+
+##########################################################
+
+
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+
+metadata:
+  name: webhook-alerts
+  namespace: monitoring
+
+spec:
+  groups:
+    - name: webhook.rules
+      rules:
+
+        - alert: WebhookUnavailable
+          expr: probe_success{job="webhook"} == 0
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Webhook endpoint unavailable"
+            description: "Webhook http://webhook-webhook.webhook.svc.cluster.local:8080 is unreachable for more than 2 minutes."
+
+        - alert: WebhookProbeMissing
+          expr: absent(probe_success{job="webhook"})
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Webhook monitoring missing"
+            description: "No webhook probe metrics are available."
+
+        - alert: ExampleCriticalAlert
+          expr: vector(0)
+          labels:
+            severity: critical
+          annotations:
+            summary: "Critical example"
+
+        - alert: ExampleHighAlert
+          expr: vector(0)
+          labels:
+            severity: high
+          annotations:
+            summary: "High example"
+
+        - alert: ExampleMediumAlert
+          expr: vector(0)
+          labels:
+            severity: medium
+          annotations:
+            summary: "Medium example"
+
+        - alert: ExampleLowAlert
+          expr: vector(0)
+          labels:
+            severity: low
+          annotations:
+            summary: "Low example"
