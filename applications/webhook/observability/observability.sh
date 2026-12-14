@@ -99,7 +99,9 @@ until ${KUBECTL} get secret -n "$NAMESPACE" alertmanager-smtp &>/dev/null; do
     echo "Waiting for Secret alertmanager-smtp..."
     sleep 5
 done
-echo "Secret alertmanager-smtp exists!"
+echo " "
+echo "========== Secret alertmanager-smtp exists! =========="
+echo " "
 
 # get info from the secret
 export ALERTMANAGER_SECRET_NAME=$(sudo microk8s kubectl get secret -n "$NAMESPACE" | grep alertmanager-smtp | awk '{print $1}')
@@ -107,17 +109,24 @@ export ALERTMANAGER_USERNAME=$(sudo microk8s kubectl get secret "$ALERTMANAGER_S
 export ALERTMANAGER_PASSWORD=$(sudo microk8s kubectl get secret "$ALERTMANAGER_SECRET_NAME" -n "$NAMESPACE" -o jsonpath='{.data.password}' | base64 --decode)
 export ALERTMANAGER_URL=$(sudo microk8s kubectl get secret "$ALERTMANAGER_SECRET_NAME" -n "$NAMESPACE" -o jsonpath='{.data.url}' | base64 --decode)
 
+echo " "
+echo "========== create alertmanager config =========="
+echo " "
+
+#      smtp_force_implicit_tls: true
+
 cat << EOF > /tmp/alertmanager-config.yaml
 alertmanager:
   enabled: true
 
   config:
+
     global:
       resolve_timeout: 5m
       smtp_smarthost: "${ALERTMANAGER_URL}"
-      smtp_from: "bot@slainte.or.at"
+      smtp_from: "${ALERTMANAGER_USERNAME}"
       smtp_auth_username: "${ALERTMANAGER_USERNAME}"
-      smtp_auth_password: "${ALERTMANAGER_PASSWORD}"
+      smtp_auth_password_file: "/etc/alertmanager/secrets/alertmanager-smtp/password"
       smtp_require_tls: true
 
     route:
@@ -156,7 +165,7 @@ alertmanager:
     receivers:
       - name: webhook
         webhook_configs:
-          - url: "http://webhook-webhook.webhook.svc.cluster.local:8080"
+          - url: "http://webhook-webhook.webhook.svc.cluster.local:8080/webhook/test"
             send_resolved: true
 
       - name: webhook-failure-email
@@ -186,6 +195,10 @@ prometheus:
           - target_label: __address__
             replacement: blackbox-exporter.observability.svc.cluster.local:9115
 EOF
+
+echo " "
+echo "========== apply blackbox-exporter resources =========="
+echo " "
 
 cat << EOF | ${KUBECTL} apply -f -
 apiVersion: v1
@@ -221,7 +234,7 @@ spec:
     spec:
       containers:
         - name: blackbox-exporter
-          image: prom/blackbox-exporter:v0.27.0
+          image: prom/blackbox-exporter:master-distroless
           args:
             - --config.file=/etc/blackbox_exporter/config.yml
           ports:
@@ -254,6 +267,10 @@ spec:
       targetPort: 9115
 EOF
 
+echo " "
+echo "========== apply prometheus rules =========="
+echo " "
+
 cat << EOF | ${KUBECTL} apply -f -
 apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule
@@ -285,7 +302,19 @@ spec:
             description: "Probe-Metrik fehlt. Blackbox Exporter, Scrape-Konfiguration oder Ziel prüfen."
 EOF
 
-sudo microk8s enable observability \
-  --kube-prometheus-stack-values=/tmp/alertmanager-config.yaml
+# sudo microk8s enable observability \
+#   --kube-prometheus-stack-values=/tmp/alertmanager-config.yaml
+
+echo " "
+echo "========== upgrade kube-prom-stack =========="
+echo " "
+
+CHART_VERSION=$(sudo microk8s helm3 list -n "$NAMESPACE" -f '^kube-prom-stack$' -o json | jq -r '.[0].chart' | sed 's/.*-//')
+sudo microk8s helm3 upgrade kube-prom-stack kube-prometheus-stack \
+  --repo https://prometheus-community.github.io/helm-charts \
+  --version "$CHART_VERSION" \
+  --namespace "$NAMESPACE" \
+  --reuse-values \
+  -f /tmp/alertmanager-config.yaml
 
 exit

@@ -11,7 +11,7 @@
 set -euo pipefail
 
 log() { echo "[INFO] $*"; }
-warn() { echo "[WARN] $*" >&2; }
+warn() { echo "[WARN] $*" >&2; }1
 die() { echo "[ERROR] $*" >&2; exit 1; }
 
 trap 'rc=$?; if [ $rc -ne 0 ]; then echo "Istio.sh failed with exit $rc" >&2; fi; exit $rc' EXIT
@@ -68,7 +68,7 @@ if ! command -v istioctl >/dev/null 2>&1; then
   sudo chown "$USER":"$USER" /opt/istio-installation
   cd /opt/istio-installation || die "Cannot cd to /opt/istio-installation"
   curl -L https://istio.io/downloadIstio | sh -
-  export PATH="$PATH:$(pwd)/istio-1.28.1/bin"
+  export PATH="$PATH:$(pwd)/istio-1.32.1/bin"
   log "istioctl installed to $(command -v istioctl)"
 else
   log "istioctl found at $(command -v istioctl)"
