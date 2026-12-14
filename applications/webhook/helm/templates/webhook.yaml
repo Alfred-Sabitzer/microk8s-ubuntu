@@ -1,3 +1,4 @@
+---
 apiVersion: secrets-store.csi.x-k8s.io/v1
 kind: SecretProviderClass
 metadata:
@@ -20,12 +21,16 @@ spec:
         - objectName: notes
           secretPath: secret/data/webhook/webhook
           secretKey: notes
-        - objectName: gpg.priv
+        - objectName: config.json
           secretPath: secret/data/webhook/webhook
-          secretKey: gpg.priv
-        - objectName: gpg.pub
+          secretKey: config.json
+        - objectName: recipient-public.asc
           secretPath: secret/data/webhook/webhook
-          secretKey: gpg.pub
-        - objectName: webhook.json
+          secretKey: recipient-public.asc
+        - objectName: sender-private.asc
           secretPath: secret/data/webhook/webhook
-          secretKey: webhook.json
+          secretKey: sender-private.asc
+        - objectName: sender-public.asc
+          secretPath: secret/data/webhook/webhook
+          secretKey: sender-public.asc
+---       
