@@ -6,11 +6,19 @@
 ################################################################################
 set -euo pipefail
 
+on_error() {
+  local rc=$?
+  if [[ "$rc" -ne 0 ]]; then
+    printf  '❌  Error: script failed with exit code %s\n' "$rc" >&2
+  fi
+}
+
+trap on_error EXIT
+
 log() { echo "[INFO] $*"; }
 warn() { echo "[WARN] $*" >&2; }
 die() { echo "[ERROR] $*" >&2; exit 1; }
 
-trap 'rc=$?; if [ $rc -ne 0 ]; then echo "Istio.sh failed with exit $rc" >&2; fi; exit $rc' EXIT
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 RETRY_ATTEMPTS=5

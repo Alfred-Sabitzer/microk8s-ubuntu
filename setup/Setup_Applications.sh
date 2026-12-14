@@ -9,8 +9,18 @@
 shopt -o -s nounset #-No Variables without definition
 indir="$(dirname "$0")"
 
-${indir}/CephPrometheus/CephPrometheus.sh
+on_error() {
+  local rc=$?
+  if [[ "$rc" -ne 0 ]]; then
+    printf  '❌  Error: script failed with exit code %s\n' "$rc" >&2
+  fi
+}
+
+trap on_error EXIT
+
 ${indir}/Istio/Istio.sh
+${indir}/check_running_pods.sh
+${indir}/CephPrometheus/CephPrometheus.sh
 ${indir}/check_running_pods.sh
 
 cat <<EOF

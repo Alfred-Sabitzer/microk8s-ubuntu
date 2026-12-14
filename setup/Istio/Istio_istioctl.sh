@@ -8,13 +8,23 @@
 #   ./Istio.sh [--deploy-demo] [--skip-disable] [--wait <seconds>] [-h|--help]
 #
 ################################################################################
+#shopt -o -s errexit    #—Terminates  the shell script  if a command returns an error code.
+#shopt -o -s xtrace #—Displays each command before it's executed.
+shopt -o -s nounset #-No Variables without definition
 set -euo pipefail
 
 log() { echo "[INFO] $*"; }
-warn() { echo "[WARN] $*" >&2; }1
+warn() { echo "[WARN] $*" >&2; }
 die() { echo "[ERROR] $*" >&2; exit 1; }
 
-trap 'rc=$?; if [ $rc -ne 0 ]; then echo "Istio.sh failed with exit $rc" >&2; fi; exit $rc' EXIT
+on_error() {
+  local rc=$?
+  if [[ "$rc" -ne 0 ]]; then
+    printf  '❌  Error: script failed with exit code %s\n' "$rc" >&2
+  fi
+}
+
+trap on_error EXIT
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 RETRY_ATTEMPTS=5

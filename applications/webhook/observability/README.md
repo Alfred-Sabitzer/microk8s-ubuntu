@@ -2,3 +2,4 @@
 
 additional settings for Observability
 
+Visit https://github.com/prometheus-operator/kube-prometheus for instructions on how to create & configure Alertmanager and Prometheus instances using the Operator.
