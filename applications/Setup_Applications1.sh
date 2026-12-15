@@ -18,14 +18,24 @@ on_error() {
 
 trap on_error EXIT
 
-headlamp
-harbor
+
+# Headlamp
+${indir}/headlamp/headlamp.sh
+echo "👍 ${indir}/headlamp/headlamp.sh" >&2
+
+#harbor
+${indir}/harbor/harbor.sh
+${indir}/harbor/cosign.sh
+${indir}/harbor/harbor_core_dns.sh
+${indir}/harbor/harbor_dashboards.sh
+echo "👍 ${indir}/harbor/harbor.sh" >&2
+
+${indir}/check_running_pods.sh
 
 cat <<EOF
 #############################################################################################
 #
-# OpenBao is installed
-# Do the provisioning with values from keepassxc
+# Applications are installed
 #
 # Go On with Setup_Applications_Openbao.sh
 #
