@@ -23,6 +23,10 @@ trap on_error EXIT
 ${indir}/headlamp/headlamp.sh
 echo "👍 ${indir}/headlamp/headlamp.sh" >&2
 
+# eso
+${indir}/eso/eso.sh
+echo "👍 ${indir}/eso/eso.sh" >&2
+
 #harbor
 ${indir}/harbor/harbor.sh
 ${indir}/harbor/cosign.sh
@@ -36,6 +40,11 @@ cat <<EOF
 #############################################################################################
 #
 # Applications are installed
+#
+# for headlamp
+# To get a long-lived bearer token for this service account, use:
+#
+# kubectl create token -n kube-system headlamp-admin --duration=8760h
 #
 # Go On with Setup_Applications_Openbao.sh
 #

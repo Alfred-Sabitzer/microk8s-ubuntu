@@ -1,7 +1,7 @@
 #!/bin/bash
 ############################################################################################
 #
-# Install and configure Harbor on MicroK8s.
+# Install and configure eso on MicroK8s.
 #
 # https://www.kubermatic.com/learn/security/syncing-secrets-external-secrets-operator/
 #
