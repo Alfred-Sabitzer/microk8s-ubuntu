@@ -28,11 +28,23 @@ echo "👍 ${indir}/CephPrometheus/CephPrometheus.sh" >&2
 #${indir}/check_running_pods.sh
 #echo "👍 ${indir}/kubearmor/kubearmor.sh" >&2
 
+${indir}/check_running_pods.sh
+echo "👍 ${indir}/CephPrometheus/CephPrometheus.sh" >&2
+
 cat <<EOF
 #############################################################################################
 #
 # Now the infrastructure Applications are installed. The Basis is running and ready to use
 # 
+#############################################################################################
+#
+# ${indir}/ca/scripts/create_client_certificate.sh <email> <password>
+#
+# Install this certificate on your client (then you will be able to connect to the system)
+#
+# 
+#############################################################################################
+#
 # You can continue with the installation of openBao and MicroK8S Registry and other applications.
 # See the Setup_Applications.sh script in the applications directory.
 #

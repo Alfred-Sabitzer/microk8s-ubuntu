@@ -9,6 +9,8 @@
 #shopt -o -s nounset #-No Variables without definition
 set -euo pipefail
 
+KUBECTL="sudo microk8s kubectl"
+
 if [ $# -lt 1 ] || [ $# -gt 5 ]; then
   cat <<EOF
 Usage: $0 EMAIL [COMMON_NAME] [PASSWORD] [DAYS] [NAMESPACE]
@@ -36,10 +38,10 @@ secret_name=$(echo "$EMAIL" | tr '@.' '--')
 outdir="$HOME/pki/$secret_name"
 rm -rf "$outdir" || true
 mkdir -p "$outdir"
-kubectl delete secret -n "${NAMESPACE}" "${secret_name}" --ignore-not-found
-kubectl delete certificate -n "${NAMESPACE}" "${secret_name}" --ignore-not-found
+${KUBECTL} delete secret -n "${NAMESPACE}" "${secret_name}" --ignore-not-found
+${KUBECTL} delete certificate -n "${NAMESPACE}" "${secret_name}" --ignore-not-found
 #
-kubectl apply -f - <<EOF
+${KUBECTL} apply -f - <<EOF
 ---
 apiVersion: cert-manager.io/v1
 kind: Certificate
@@ -90,15 +92,15 @@ spec:
 ---
 EOF
 #
-kubectl wait --for=condition=Ready certificate/${secret_name} -n ${NAMESPACE} --timeout=120s || {
+${KUBECTL} wait --for=condition=Ready certificate/${secret_name} -n ${NAMESPACE} --timeout=120s || {
   echo "Error: Certificate ${secret_name} did not become ready in time."
   exit 1
 }
 #
-kubectl get secret -n "${NAMESPACE}" "${secret_name}" -o jsonpath="{.data.ca\.crt}" | base64 -d > "$outdir/ca.crt"
-kubectl get secret -n "${NAMESPACE}" "${secret_name}" -o jsonpath="{.data.tls\.crt}" | base64 -d > "$outdir/tls.crt"
-kubectl get secret -n "${NAMESPACE}" "${secret_name}" -o jsonpath="{.data.tls\.key}" | base64 -d > "$outdir/tls.key"
-kubectl get secret -n "${NAMESPACE}" "${secret_name}" -o jsonpath="{.data.keystore\.p12}" | base64 -d > "$outdir/tls-keystore.p12"
-kubectl get secret -n "${NAMESPACE}" "${secret_name}" -o jsonpath="{.data.truststore\.p12}" | base64 -d > "$outdir/tls-truststore.p12"
+${KUBECTL} get secret -n "${NAMESPACE}" "${secret_name}" -o jsonpath="{.data.ca\.crt}" | base64 -d > "$outdir/ca.crt"
+${KUBECTL} get secret -n "${NAMESPACE}" "${secret_name}" -o jsonpath="{.data.tls\.crt}" | base64 -d > "$outdir/tls.crt"
+${KUBECTL} get secret -n "${NAMESPACE}" "${secret_name}" -o jsonpath="{.data.tls\.key}" | base64 -d > "$outdir/tls.key"
+${KUBECTL} get secret -n "${NAMESPACE}" "${secret_name}" -o jsonpath="{.data.keystore\.p12}" | base64 -d > "$outdir/tls-keystore.p12"
+${KUBECTL} get secret -n "${NAMESPACE}" "${secret_name}" -o jsonpath="{.data.truststore\.p12}" | base64 -d > "$outdir/tls-truststore.p12"
 #
 echo "${secret_name} certificate extracted to $outdir."

@@ -19,10 +19,38 @@
 set -euo pipefail
 
 indir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+KUBECTL_CMD="sudo microk8s kubectl"
+WAIT_SECONDS="${WAIT_SECONDS:-180}"
+RETRY_ATTEMPTS="${RETRY_ATTEMPTS:-5}"
+RETRY_DELAY="${RETRY_DELAY:-5}"
 
 error() {
   echo "Error: $*" >&2
   exit 1
+}
+
+retry() {
+  local attempts="$1"
+  shift
+  local delay="$1"
+  shift
+  local attempt
+  for attempt in $(seq 1 "$attempts"); do
+    if "$@"; then
+      return 0
+    fi
+    echo "Attempt ${attempt}/${attempts} failed. Retrying in ${delay}s..."
+    sleep "$delay"
+  done
+  return 1
+}
+
+apply_yaml_resources() {
+  local file="$1"
+  if ! retry "$RETRY_ATTEMPTS" "$RETRY_DELAY" envsubst < "$file" | "${KUBECTL_CMD}" apply -f -; then
+    die "Failed to apply $file after $RETRY_ATTEMPTS attempts"${HELM_REPO_URL}
+  fi
 }
 
 do_cert() {
@@ -48,15 +76,15 @@ if ! sudo microk8s kubectl version --client >/dev/null 2>&1; then
   error "sudo microk8s kubectl is not available. Ensure MicroK8s is installed and enabled."
 fi
 
-if [ ! -f "${indir}/ca.yaml" ]; then
-  error "ca.yaml not found in ${indir}."
-fi
-
-echo "Applying CA resources from ${indir}/ca.yaml..."
-until sudo microk8s kubectl apply -f "${indir}/ca.yaml"; do
-  echo "Retrying apply in 30s..."
-  sleep 30
- done
+mapfile -t yamls < <(find "$SCRIPT_DIR" -maxdepth 1 -type f \( -iname "*.yaml" -o -iname "*.yml" \) | sort)
+echo "Found ${#yamls[@]} YAML file(s)."
+echo ""
+echo "========== apply YAML resources =========="
+for f in "${yamls[@]}"; do
+  echo ""
+  echo "Applying: $f"
+  apply_yaml_resources "$f"
+done
 
 echo "Refreshing CA certificate secrets from cert-manager..."
 sudo mkdir -p /usr/local/share/ca-certificates/

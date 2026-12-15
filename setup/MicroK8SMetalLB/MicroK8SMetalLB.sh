@@ -101,6 +101,35 @@ retry "${RETRY_ATTEMPTS}" "${RETRY_DELAY}" sudo microk8s enable metallb:"${IP_RA
 echo "Applying MetalLB ingress/service manifest..."
 retry "${RETRY_ATTEMPTS}" "${RETRY_DELAY}" sudo microk8s kubectl apply -f "${METALLB_YAML}" || die "Failed to apply manifest ${METALLB_YAML}"
 
+
+# Die Ursache liegt an einem RBAC-Berechtigungsfehler von MetalLB v0.15.3: Dem ServiceAccount des Controllers fehlt das Recht, die neue Ressource configurationstates.metallb.io abzufragen (forbidden).
+# In MetalLB v0.15.x wurde die CRD ConfigurationState eingeführt. Wenn MetalLB über ältere Manifeste oder ein MicroK8s-Addon installiert/aktualisiert wurde, fehlen in der ClusterRole des Controllers oft genau diese Berechtigungen. Solange der Controller seinen Cache nicht synchronisieren kann, vergibt er keine IPs (Desired LoadBalancer IP: 10.242.64.201 bleibt hängen).
+
+cat << EOF | sudo microk8s kubectl apply -f -
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: metallb-configurationstate-fix
+rules:
+- apiGroups: ["metallb.io"]
+  resources: ["configurationstates", "configurationstates/status"]
+  verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: metallb-configurationstate-fix
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: metallb-configurationstate-fix
+subjects:
+- kind: ServiceAccount
+  name: controller
+  namespace: metallb-system
+EOF
+
+
 echo "Waiting a few seconds for services to settle..."
 sleep 5
 

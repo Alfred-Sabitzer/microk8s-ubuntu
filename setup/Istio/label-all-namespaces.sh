@@ -44,6 +44,7 @@ done
 noLabel "observability"
 noLabel "kiali"
 noLabel "cert-manager"
+noLabel "metallb-system"
 noLabel "kube-node-lease"
 noLabel "kube-public"
 noLabel "kube-system"
