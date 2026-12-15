@@ -23,7 +23,6 @@ ${indir}/keepassxc/keepassxc.sh
 exit
 
 ${indir}/check_running_pods.sh
-${indir}/check_running_pods.sh
 ${indir}/MicroK8S_Stop.sh
 ${indir}/MicroK8S_Start.sh
 ${indir}/check_running_pods.sh

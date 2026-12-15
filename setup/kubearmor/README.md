@@ -1,5 +1,23 @@
 # kubearmor -  Cloud-native runtime security enforcement system for k8s
 
+You can run KubeArmor on MicroK8s by enabling the official MicroK8s KubeArmor addon or deploying it via Helm. It adds Linux kernel-level runtime security to MicroK8s pods and host nodes using eBPF and Linux Security Modules (LSM) like AppArmor or BPF-LSM.
+
+Enabling via MicroK8s Addon
+
+• Enable the addon: Run microk8s enable kubearmor.
+• Use the CLI: Run KubeArmor CLI commands through microk8s karmor.
+• Disable the addon: Run microk8s disable kubearmor.
+
+Key Capabilities & Notes
+
+• Policy enforcement: Supports KubeArmorPolicy for pods/containers and KubeArmorHostPolicy for host nodes.
+• Alternative setup: You can also install KubeArmor via Helm targeting microk8s or run scripts from the KubeArmor MicroK8s setup guide.
+• OS requirement: Requires a Linux host with supported LSM/eBPF features; it does not work with Docker Desktop on Windows or macOS.
+What are you trying to do with KubeArmor on MicroK8s so I can share the most relevant next steps?
+• Setting up and verifying the addon on your cluster
+• Writing pod or host security policies (blocking processes, file access, or network calls)
+• Troubleshooting LSM, eBPF, or alert logs
+
 https://kubearmor.io/
 
     kubearmor            # (community) Cloud-native runtime security enforcement system for k8s

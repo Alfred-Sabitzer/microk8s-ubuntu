@@ -23,8 +23,19 @@ ${indir}/MicroK8SKube/MicroK8SKube.sh # Create the kubeconfig file for sudo micr
 ${indir}/check_running_pods.sh
 # ${indir}/MicroK8SDashboard/MicroK8SDashboard.sh -> Use headlamp instead
 ${indir}/check_running_pods.sh
-${indir}/RookCeph/RookCeph.sh
-#${indir}/MicroK8SObservability/MicroK8SObservability.sh # Will be done later
+${indir}/RookCeph/RookCeph.sh  # Ceph external cluster setup
+${indir}/check_running_pods.sh
+${indir}/RookCeph/rook_toolbox/rook_toolbox.sh # Rook Ceph Toolbox
+${indir}/check_running_pods.sh
+${indir}/RookCeph/rgw/RookCeph_rgw.sh # Rook Ceph RGW
+${indir}/check_running_pods.sh
+${indir}/RookCeph/csi-s3/RookCeph_csi_s3.sh # Rook Ceph CSI S3
+${indir}/check_running_pods.sh
+${indir}/RookCeph/cosi/RookCeph_cosi.sh # Rook Ceph COSI
+${indir}/check_running_pods.sh
+${indir}/csi_snapshot/csi_snapshot.sh # Rook Ceph CSI Snapshot
+${indir}/check_running_pods.sh
+
 cat <<EOF
 #############################################################################################
 #

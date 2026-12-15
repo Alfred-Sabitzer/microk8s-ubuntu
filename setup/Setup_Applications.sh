@@ -22,6 +22,9 @@ ${indir}/Istio/Istio.sh
 ${indir}/check_running_pods.sh
 ${indir}/CephPrometheus/CephPrometheus.sh
 ${indir}/check_running_pods.sh
+${indir}/CephPrometheus/CephPrometheus.sh
+${indir}/kubearmor/kubearmor.sh
+${indir}/check_running_pods.sh
 
 cat <<EOF
 #############################################################################################
