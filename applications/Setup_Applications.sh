@@ -9,30 +9,34 @@
 shopt -o -s nounset #-No Variables without definition
 indir="$(dirname "$0")"
 
-# ${indir}/MicroK8S_Registry/MicroK8S_Registry.sh
+on_error() {
+  local rc=$?
+  if [[ "$rc" -ne 0 ]]; then
+    printf  '❌  Error: script failed with exit code %s\n' "$rc" >&2
+  fi
+}
+
+trap on_error EXIT
 
 # OpenBao
 ${indir}/openBao/openBao.sh
+${indir}/check_running_pods.sh
+echo "👍 ${indir}/openBao/openBao.sh" >&2
+${indir}/check_running_pods.sh
 ${indir}/openBao/openBao_setup.sh
+echo "👍 ${indir}/openBao/openBao_setup.sh" >&2
 ${indir}/openBao/openbao_dashboards.sh
+echo "👍 ${indir}/openBao/openBao_dashboards.sh" >&2
 
-# KeepassXC
-${indir}/keepassxc/keepassxc.sh
-
-
-exit
-
-${indir}/check_running_pods.sh
-${indir}/MicroK8S_Stop.sh
-${indir}/MicroK8S_Start.sh
-${indir}/check_running_pods.sh
-#
 cat <<EOF
 #############################################################################################
 #
-# sudo microk8s Applications Installation is done.
+# OpenBao is installed
+# Do the provisioning with values from keepassxc
+#
+# Go On with Setup_Applications2.sh
 #
 #############################################################################################
 EOF
+
 exit
-#

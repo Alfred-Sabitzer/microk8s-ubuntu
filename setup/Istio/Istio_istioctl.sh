@@ -13,9 +13,9 @@
 shopt -o -s nounset #-No Variables without definition
 set -euo pipefail
 
-log() { echo "[INFO] $*"; }
-warn() { echo "[WARN] $*" >&2; }
-die() { echo "[ERROR] $*" >&2; exit 1; }
+log() { echo "[👍 INFO] $*"; }
+warn() { echo "[⚠️ WARN] $*" >&2; }
+die() { echo "[❌ ERROR] $*" >&2; exit 1; }
 
 on_error() {
   local rc=$?
