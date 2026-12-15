@@ -36,11 +36,11 @@ ${indir}/RookCeph/rgw/RookCeph_rgw.sh # Rook Ceph RGW
 ${indir}/check_running_pods.sh
 echo "👍 ${indir}/RookCeph/rgw/RookCeph_rgw.sh" >&2
 ${indir}/RookCeph/csi-s3/RookCeph_csi_s3.sh # Rook Ceph CSI S3
+${indir}/check_running_pods.sh
 echo "👍 ${indir}/RookCeph/csi-s3/RookCeph_csi_s3.sh" >&2
-${indir}/check_running_pods.sh
 ${indir}/RookCeph/cosi/RookCeph_cosi.sh # Rook Ceph COSI
-echo "👍 ${indir}/RookCeph/cosi/RookCeph_cosi.sh" >&2
 ${indir}/check_running_pods.sh
+echo "👍 ${indir}/RookCeph/cosi/RookCeph_cosi.sh" >&2
 ${indir}/csi_snapshot/csi_snapshot.sh # Rook Ceph CSI Snapshot
 ${indir}/check_running_pods.sh
 echo "👍 ${indir}/csi_snapshot/csi_snapshot.sh" >&2

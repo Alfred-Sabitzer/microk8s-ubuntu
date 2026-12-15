@@ -16,7 +16,7 @@ on_error() {
 trap on_error EXIT
 
 log() { echo "[👍 INFO] $*"; }
-warn() { echo "[WARN] $*" >&2; }
+warn() { echo "[⚠️ WARN] $*" >&2; }
 die() { echo "[❌ ERROR] $*" >&2; exit 1; }
 
 
