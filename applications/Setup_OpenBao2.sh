@@ -19,24 +19,25 @@ on_error() {
 trap on_error EXIT
 
 # OpenBao
-${indir}/openBao/openBao.sh
-${indir}/check_running_pods.sh
-echo "👍 ${indir}/openBao/openBao.sh" >&2
-${indir}/check_running_pods.sh
 ${indir}/openBao/openBao_setup.sh
+${indir}/check_running_pods.sh
 echo "👍 ${indir}/openBao/openBao_setup.sh" >&2
 ${indir}/openBao/openbao_dashboards.sh
+${indir}/check_running_pods.sh
 echo "👍 ${indir}/openBao/openBao_dashboards.sh" >&2
 
 cat <<EOF
 #############################################################################################
 #
-# OpenBao is installed
+# OpenBao is installed and configured
 # Do the provisioning with values from keepassxc
 #
-# Go On with Setup_Applications2.sh
+# Go On with Setup_Applications1
+.sh
 #
 #############################################################################################
 EOF
 
 exit
+
+

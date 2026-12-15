@@ -18,18 +18,6 @@ on_error() {
 
 trap on_error EXIT
 
-exit
-
-# OpenBao
-${indir}/openBao/openBao.sh
-${indir}/check_running_pods.sh
-echo "👍 ${indir}/openBao/openBao.sh" >&2
-${indir}/check_running_pods.sh
-${indir}/openBao/openBao_setup.sh
-echo "👍 ${indir}/openBao/openBao_setup.sh" >&2
-${indir}/openBao/openbao_dashboards.sh
-echo "👍 ${indir}/openBao/openBao_dashboards.sh" >&2
-
 cat <<EOF
 #############################################################################################
 #

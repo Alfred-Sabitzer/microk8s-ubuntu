@@ -472,11 +472,13 @@ for f in "${yamls[@]}"; do
 done
 
 cat <<EOF
+##############################################################################################################################################################################
 # Execute the init command in the OpenBao pod
 sudo microk8s kubectl exec -i -t -n openbao openbao-0 -c openbao "--" sh -c "clear; (bash || ash || sh)"
 bao operator init -format yaml
 exit
 # Please note the unseal keys and root token output by the above command, as they are required to unseal the vault and log in to the OpenBao UI. Store them securely, as they cannot be retrieved again.
+##############################################################################################################################################################################
 EOF
 
 #
