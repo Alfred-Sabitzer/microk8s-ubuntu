@@ -7,6 +7,7 @@
 set -Eeuo pipefail
 
 KUBECTL_CMD="sudo microk8s kubectl"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # create namespace for COSI if it doesn't exist
 cat << EOF | ${KUBECTL_CMD} apply -f -
@@ -35,11 +36,11 @@ EOF
 
 # https://github.com/kubernetes-sigs/container-object-storage-interface/tree/release-0.2 -> Variant: v1alpha1
 
-tar -xf container-object-storage-interface-release-0.2.tar.xz
+tar -xf ${SCRIPT_DIR}/container-object-storage-interface-release-0.2.tar.xz
 
 
 # # 2. Wechseln Sie in den Ordner
-cd container-object-storage-interface-release-0.2 
+cd ${SCRIPT_DIR}/container-object-storage-interface-release-0.2 
 
 # Find all Bucket and BucketAccess CRD manifests
 find . -type f \( -iname '*bucket*crd*.yaml' \
@@ -69,3 +70,5 @@ ${KUBECTL_CMD} get crd | grep objectstorage.k8s.io
 ${KUBECTL_CMD} api-resources --api-group=objectstorage.k8s.io
 
 ${KUBECTL_CMD} get deployments -A | grep container-object-storage
+
+exit

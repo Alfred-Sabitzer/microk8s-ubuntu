@@ -250,7 +250,14 @@ main() {
   sudo microk8s kubectl --namespace rook-ceph get pods -l "app=rook-ceph-operator"
   echo "Waiting for rook-ceph-operator pod to be Ready..."
   sleep 10
-  wait_for_pod_ready "${NAMESPACE}" "app=rook-ceph-operator" "$WAIT_SECONDS"
+
+  # Wait for all pods to be ready after restart
+  echo "Waiting for all pods app=rook-ceph-operator to be Ready after restart..."
+  if ! retry "$RETRY_ATTEMPTS" "$RETRY_DELAY"  wait_for_pod_ready "${NAMESPACE}" "app=rook-ceph-operator" "$WAIT_SECONDS" ; then
+    die "Failed to wait for pods app=rook-ceph-operatorto be ready after $RETRY_ATTEMPTS attempts"
+  fi
+
+ 
 
   echo ""
   echo "install rook-ceph-cluster '${external_namespace}'"
