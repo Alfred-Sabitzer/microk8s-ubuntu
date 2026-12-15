@@ -24,7 +24,7 @@ source <(kubectl completion bash)
 complete -F __start_kubectl k
 # end kubectl and helm settings
 # Environment specific settings
-if [ "$(hostname | cut -d'-' -f2)" = "k8stest" ]; then
+if [ "\$(hostname | cut -d'-' -f2)" = "k8stest" ]; then
     K8S_ENVIRONMENT="test"
     K8S_LETSENCRYPT="k8s-intermediate-issuer"
 else
@@ -33,28 +33,28 @@ else
 fi
 export K8S_ENVIRONMENT
 export K8S_LETSENCRYPT
-export K8S_REGISTRY="registry.${K8S_ENVIRONMENT}.slainte.at"
-export K8S_HARBOR_REGISTRY="harbor.${K8S_ENVIRONMENT}.slainte.at"
+export K8S_REGISTRY="registry.\${K8S_ENVIRONMENT}.slainte.at"
+export K8S_HARBOR_REGISTRY="harbor.\${K8S_ENVIRONMENT}.slainte.at"
 # set default editor for kubectl to nano
 export KUBE_EDITOR=nano
 # Connect Kiali with Grafana
-export KIALI_GRAFANA_TOKEN=$(echo -n "Please get the right token from your grafana installation" | base64 )
+export KIALI_GRAFANA_TOKEN=\$(echo -n "Please get the right token from your grafana installation" | base64 )
 # OpenBao specific settings
-if [ "x${K8S_OPENBAO_USER_PIN}" = "x" ]; then   
-    K8S_OPENBAO_USER_PIN=$(head -c 32 /dev/urandom | base64)
+if [ "x\${K8S_OPENBAO_USER_PIN}" = "x" ]; then   
+    K8S_OPENBAO_USER_PIN="\$(head -c 32 /dev/urandom | base64)"
 fi
-if [ "x${K8S_OPENBAO_SO_PIN}" = "x" ]; then   
-    K8S_OPENBAO_SO_PIN=$(head -c 32 /dev/urandom | base64)
+if [ "x\${K8S_OPENBAO_SO_PIN}" = "x" ]; then   
+    K8S_OPENBAO_SO_PIN=\$(head -c 32 /dev/urandom | base64)
 fi
 export K8S_OPENBAO_USER_PIN
 export K8S_OPENBAO_SO_PIN
 if ! [ -f /etc/profile.d/openbao_pins.sh ]; then
-cat <<- EOF2 | sudo tee /etc/profile.d/openbao_pins.sh
+cat << EOF2 | sudo tee /etc/profile.d/openbao_pins.sh
 # OpenBao PINs
 # Store these PINs securely as they are required to access OpenBao services.
 #
-export K8S_OPENBAO_USER_PIN=${K8S_OPENBAO_USER_PIN}
-export K8S_OPENBAO_SO_PIN=${K8S_OPENBAO_SO_PIN}
+export K8S_OPENBAO_USER_PIN="\${K8S_OPENBAO_USER_PIN}"
+export K8S_OPENBAO_SO_PIN="\${K8S_OPENBAO_SO_PIN}"
 EOF2
 fi
 #
