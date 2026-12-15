@@ -1,9 +1,12 @@
-#!/usr/bin/env bash
+#!/bin/bash
 ############################################################################################
 #
 # Apply or remove cosi manifests for a Rook/Ceph external cluster.
 #
 ############################################################################################
+#shopt -o -s errexit    #—Terminates  the shell script  if a command returns an error code.
+#shopt -o -s xtrace #—Displays each command before it's executed.
+shopt -o -s nounset #-No Variables without definition
 set -Eeuo pipefail
 
 KUBECTL_CMD="sudo microk8s kubectl"
@@ -36,7 +39,9 @@ EOF
 
 # https://github.com/kubernetes-sigs/container-object-storage-interface/tree/release-0.2 -> Variant: v1alpha1
 
-tar -xf ${SCRIPT_DIR}/container-object-storage-interface-release-0.2.tar.xz
+rm -rf ${SCRIPT_DIR}/container-object-storage-interface-release-0.2
+mkdir -p ${SCRIPT_DIR}/container-object-storage-interface-release-0.2
+tar -xf ${SCRIPT_DIR}/container-object-storage-interface-release-0.2.tar.xz -C ${SCRIPT_DIR}
 
 
 # # 2. Wechseln Sie in den Ordner
