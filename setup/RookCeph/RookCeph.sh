@@ -387,6 +387,10 @@ main() {
       date
       echo "Waiting for CephFS kernel mount option to be configured..."
       sleep 5
+      sudo microk8s kubectl patch clientprofile ${external_namespace} \
+        -n ${NAMESPACE} \
+        --type merge \
+        -p '{"spec":{"cephFs":{"kernelMountOptions":{"ms_mode":"crc"}}}}'
   done
   date
 
@@ -406,34 +410,3 @@ main() {
 
 main "$@"
 exit
-#########################################################################################################################
-  sudo microk8s kubectl patch clientprofile rook-ceph-external \
-    -n rook-ceph \
-    --type merge \
-    -p '{"spec":{"cephFs":{"kernelMountOptions":{"ms_mode":"crc"}}}}'
-
-  until sudo microk8s kubectl get cm ceph-csi-config -n rook-ceph \
-    -o jsonpath='{.data.config\.json}' |
-    jq -e '.[0].cephFS.kernelMountOptions == "ms_mode=crc"' >/dev/null; do
-      echo "Waiting for CephFS kernel mount option to be configured..."
-      sleep 5
-  done
-
-  date
-  sudo microk8s kubectl get clientprofile rook-ceph-external -n rook-ceph \
-    -o jsonpath='{.spec.cephFs.kernelMountOptions}{"\n"}'
-  sudo microk8s kubectl get configmap ceph-csi-config -n rook-ceph \
-  -o jsonpath='{.data.config\.json}' |
-    jq -e '.[0].cephFS.kernelMountOptions'
-
-
-  # Check configmap and clientprofile after restart
-  echo "Verifying clientprofile and configmap after restart..."
-  sudo microk8s kubectl get clientprofile rook-ceph-external -n rook-ceph -w \
-  -o jsonpath='{.metadata.resourceVersion}{"  "}{.spec.cephFs.kernelMountOptions}{"\n"}'
-93054828  
-93061300  {"ms_mode":"crc"}
-
-  sudo microk8s kubectl logs deployment/rook-ceph-operator -n rook-ceph \
-  --since=30m -f |
-  grep --line-buffered -Ei 'clientprofile|client profile|defaultClientProfile|ceph connection'

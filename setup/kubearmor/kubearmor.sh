@@ -1,27 +1,51 @@
 #!/bin/bash
 ############################################################################################
 #
-# sudo microk8s Konfiguration kubearmor
-#
-# Infer repository core for addon kubearmor
+# Enable the KubeArmor community addon on MicroK8s.
 #
 ############################################################################################
 set -euo pipefail
 
-echo "Checking if sudo microk8s is installed..."
-if ! command -v sudo microk8s &> /dev/null; then
-  echo "Error: sudo microk8s is not installed. Please install sudo microk8s first."
+die() {
+  echo "Error: $*" >&2
   exit 1
+}
+
+echo "Checking prerequisites..."
+command -v sudo >/dev/null 2>&1 || die "sudo is not installed."
+command -v microk8s >/dev/null 2>&1 || die "MicroK8s is not installed or microk8s is not in PATH."
+
+MICROK8S=(sudo microk8s)
+
+"${MICROK8S[@]}" status --wait-ready
+
+addon_enabled() {
+  local addon="$1"
+  "${MICROK8S[@]}" status | awk -v addon="$addon" '
+    /^[[:space:]]*enabled:[[:space:]]*$/ { section = "enabled"; next }
+    /^[[:space:]]*disabled:[[:space:]]*$/ { section = "disabled"; next }
+    section == "enabled" && $1 == addon { found = 1 }
+    END { exit found ? 0 : 1 }
+  '
+}
+
+echo "Checking the community addon repository..."
+if addon_enabled community; then
+  echo "community is already enabled."
+else
+  echo "Enabling the community addon repository..."
+  "${MICROK8S[@]}" enable community
+  "${MICROK8S[@]}" status --wait-ready
 fi
 
-echo "Disabling kubearmor if enabled..."
-sudo microk8s disable kubearmor || true
+echo "Checking the kubearmor addon..."
+if addon_enabled kubearmor; then
+  echo "kubearmor is already enabled."
+else
+  echo "Enabling kubearmor addon..."
+  "${MICROK8S[@]}" enable kubearmor
+fi
 
-sudo microk8s status --wait-ready
+"${MICROK8S[@]}" status --wait-ready
 
-echo "Enabling kubearmor addon..."
-sudo microk8s enable kubearmor
-
-sudo microk8s status --wait-ready
-
-echo "Kubearmor is now ready to use"
+echo "KubeArmor is enabled."
