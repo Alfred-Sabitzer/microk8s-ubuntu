@@ -32,8 +32,7 @@ cat <<EOF
 # OpenBao is installed and configured
 # Do the provisioning with values from keepassxc
 #
-# Go On with Setup_Applications1
-.sh
+# Go On with Setup_Applications1.sh
 #
 #############################################################################################
 EOF
