@@ -7,7 +7,7 @@
 set -euo pipefail
 #shopt -o -s xtrace #—Displays each command before it is executed.
 
-cat <<EOF | kubectl apply -f -
+cat <<EOF | sudo microk8s kubectl apply -f -
 apiVersion: v1
 data:
   Corefile: |
@@ -46,5 +46,5 @@ metadata:
   name: coredns
   namespace: kube-system
 EOF
-kubectl rollout restart deployment -n kube-system coredns
+sudo microk8s kubectl rollout restart deployment -n kube-system coredns
 exit

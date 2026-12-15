@@ -96,8 +96,8 @@ delete_yaml_resources() {
 
 apply_yaml_resources() {
   local file="$1"
-  if ! retry "$RETRY_ATTEMPTS" "$RETRY_DELAY" envsubst < "$file" | "${KUBECTL_CMD}" apply -f -; then
-    die "Failed to apply $file after $RETRY_ATTEMPTS attempts"${HELM_REPO_URL}
+  if ! retry "$RETRY_ATTEMPTS" "$RETRY_DELAY" envsubst < "$file" | ${KUBECTL_CMD} apply -f -; then
+    die "Failed to apply $file after $RETRY_ATTEMPTS attempts"
   fi
 }
 

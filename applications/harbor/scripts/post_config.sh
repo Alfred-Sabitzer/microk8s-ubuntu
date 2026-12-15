@@ -8,6 +8,14 @@
 #shopt -o -s xtrace #—Displays each command before it is executed.
 shopt -o -s nounset #-No Variables without definition
 
+
+# get info from the secret
+export NAMESPACE="harbor"
+export HARBOR_SECRET_NAME=$(kubectl get secret -n "$NAMESPACE" | grep secretadminpassword | awk '{print $1}')
+export HARBOR_ADMIN_PASSWORD=$(kubectl get secret "$HARBOR_SECRET_NAME" -n "$NAMESPACE" -o jsonpath='{.data.password}' | base64 --decode)
+export HARBOR_PASSWORD="Change-me1"
+
+
 post_project_config() {
     project_name="$1"
     config_file="$2"

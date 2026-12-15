@@ -18,18 +18,23 @@ on_error() {
 
 trap on_error EXIT
 
-
-# Headlamp
-${indir}/headlamp/headlamp.sh
-echo "👍 ${indir}/headlamp/headlamp.sh" >&2
-
 # eso
 ${indir}/eso/eso.sh
 echo "👍 ${indir}/eso/eso.sh" >&2
 
+# eso_definitions
+${indir}/eso_definitions/eso_definitions.sh
+echo "👍 ${indir}/eso_definitions/eso_definitions.sh" >&2
+
+# Headlamp
+${indir}/headlamp/headlamp.sh
+${indir}/check_running_pods.sh
+echo "👍 ${indir}/headlamp/headlamp.sh" >&2
+
 #harbor
 ${indir}/harbor/harbor.sh
-${indir}/harbor/cosign.sh
+${indir}/check_running_pods.sh
+# ${indir}/harbor/cosign.sh
 ${indir}/harbor/harbor_core_dns.sh
 ${indir}/harbor/harbor_dashboards.sh
 echo "👍 ${indir}/harbor/harbor.sh" >&2
@@ -45,6 +50,9 @@ cat <<EOF
 # To get a long-lived bearer token for this service account, use:
 #
 # kubectl create token -n kube-system headlamp-admin --duration=8760h
+#
+# for harbor there is a basic setup in ./harbor/scripts/post_config.sh
+# This script has to run outside of the cluster (with well configured certificates)
 #
 # Go On with Setup_Applications_Openbao.sh
 #

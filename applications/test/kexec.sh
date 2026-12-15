@@ -6,8 +6,8 @@
 ############################################################################################
 set -euo pipefail
 
-namespace="${1:-observability}"
-podname="${2:-ubuntu}"
+namespace="${1:-test}"
+podname="${2:-dummy}"
 
 if ! command -v sudo microk8s >/dev/null 2>&1 && ! command -v kubectl >/dev/null 2>&1; then
   echo "Error: neither sudo microk8s nor kubectl is available in PATH." >&2
