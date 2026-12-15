@@ -15,9 +15,9 @@ on_error() {
 
 trap on_error EXIT
 
-log() { echo "[INFO] $*"; }
+log() { echo "[👍 INFO] $*"; }
 warn() { echo "[WARN] $*" >&2; }
-die() { echo "[ERROR] $*" >&2; exit 1; }
+die() { echo "[❌ ERROR] $*" >&2; exit 1; }
 
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

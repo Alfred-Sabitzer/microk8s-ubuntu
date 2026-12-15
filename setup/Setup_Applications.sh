@@ -20,11 +20,13 @@ trap on_error EXIT
 
 ${indir}/Istio/Istio.sh
 ${indir}/check_running_pods.sh
+echo "👍 ${indir}/Istio/Istio.sh" >&2
 ${indir}/CephPrometheus/CephPrometheus.sh
 ${indir}/check_running_pods.sh
-${indir}/CephPrometheus/CephPrometheus.sh
+echo "👍 ${indir}/CephPrometheus/CephPrometheus.sh" >&2
 ${indir}/kubearmor/kubearmor.sh
 ${indir}/check_running_pods.sh
+echo "👍 ${indir}/kubearmor/kubearmor.sh" >&2
 
 cat <<EOF
 #############################################################################################
