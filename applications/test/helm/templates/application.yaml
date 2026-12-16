@@ -1,0 +1,86 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: my-service-prod
+  namespace: argocd
+spec:
+  project: default
+  sources:
+    - repoURL: oci://ghcr.io/deine-org/charts
+      chart: web-service
+      targetRevision: 1.4.0
+      helm:
+        releaseName: my-service
+        valueFiles:
+          - $values/apps/my-service/values-prod.yaml
+    - repoURL: https://github.com
+      targetRevision: main
+      ref: values
+  destination:
+    server: https://default.svc
+    namespace: prod
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+#######################################################################################
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: my-service-prod
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  sources:
+    # Quelle 1: Dein zentrales, versioniertes CIS-Basis-Chart
+    - repoURL: oci://ghcr.io/deine-org/charts
+      chart: microservice-base
+      targetRevision: 1.0.0
+      helm:
+        releaseName: my-service
+        valueFiles:
+          - $values/apps/my-service/values-prod.yaml
+
+    # Quelle 2: Deine umgebungsspezifischen Values im GitOps-Repo
+    - repoURL: https://github.com
+      targetRevision: main
+      ref: values
+
+  destination:
+    server: https://default.svc
+    namespace: my-service-prod
+
+  # Verhindert dauerhaften Drift durch HPA, VPA und Storage-Erweiterungen
+  ignoreDifferences:
+    # HPA ändert spec.replicas dynamisch
+    - group: apps
+      kind: Deployment
+      jsonPointers:
+        - /spec/replicas
+    # VPA passt Container-Ressourcen im laufenden Betrieb an
+    - group: apps
+      kind: Deployment
+      jqPathExpressions:
+        - .spec.template.spec.containers[].resources
+    # Schützt PVCs bei manueller oder automatischer Volume-Erweiterung
+    - group: ""
+      kind: PersistentVolumeClaim
+      jsonPointers:
+        - /spec/resources/requests/storage
+
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
+      - RespectIgnoreDifferences=true
+    retry:
+      limit: 5
+      backoff:
+        duration: 5s
+        factor: 2
+        maxDuration: 3m

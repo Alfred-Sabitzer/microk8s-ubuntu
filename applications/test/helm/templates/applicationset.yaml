@@ -1,0 +1,101 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: microservices-ambient
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+
+  generators:
+    - matrix:
+        generators:
+          # Generator 1: Liest alle config.json Dateien unter apps/*
+          - git:
+              repoURL: https://github.com
+              revision: main
+              files:
+                - path: "apps/*/config.json"
+          # Generator 2: Erzeugt pro Eintrag in "environments" eine eigene Argo Application
+          - list:
+              elementsYaml: "{{ .environments | toJson }}"
+
+  template:
+    metadata:
+      name: "{{ .appName }}-{{ . }}"
+      namespace: argocd
+      labels:
+        app.kubernetes.io/part-of: "{{ .appName }}"
+        environment: "{{ . }}"
+      finalizers:
+        - resources-finalizer.argocd.argoproj.io
+
+    spec:
+      project: default
+
+      sources:
+        # Quelle 1: Dein zentrales, versioniertes CIS-Basis-Chart
+        - repoURL: oci://ghcr.io/deine-org/charts
+          chart: microservice-base
+          targetRevision: "{{ .chartVersion }}"
+          helm:
+            releaseName: "{{ .appName }}"
+            valueFiles:
+              - "$values/apps/{{ .appName }}/values-{{ . }}.yaml"
+
+        # Quelle 2: Das GitOps-Repo für die umgebungsspezifischen Values
+        - repoURL: https://github.com
+          targetRevision: main
+          ref: values
+
+      destination:
+        server: https://default.svc
+        namespace: "{{ .appName }}-{{ . }}"
+
+      # Verhindert dauerhaften Drift durch HPA, VPA und Storage-Erweiterungen
+      ignoreDifferences:
+        - group: apps
+          kind: Deployment
+          jsonPointers:
+            - /spec/replicas
+        - group: apps
+          kind: Deployment
+          jqPathExpressions:
+            - .spec.template.spec.containers[].resources
+        - group: ""
+          kind: PersistentVolumeClaim
+          jsonPointers:
+            - /spec/resources/requests/storage
+
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true
+          - ServerSideApply=true
+          - RespectIgnoreDifferences=true
+
+        # Setzt Istio Ambient & CIS Pod Security Standards automatisch auf den Namespace!
+        managedNamespaceMetadata:
+          labels:
+            istio.io/dataplane-mode: ambient
+            istio.io/use-waypoint: waypoint
+            pod-security.kubernetes.io/enforce: restricted
+            pod-security.kubernetes.io/audit: restricted
+            pod-security.kubernetes.io/warn: restricted
+
+        retry:
+          limit: 5
+          backoff:
+            duration: 5s
+            factor: 2
+            maxDuration: 3m
+---
+#########################################
+
+3. Warum dieses Setup besonders stark ist
+
+• Zero-Touch-Onboarding mit CIS- & Ambient-Zwang: Durch managedNamespaceMetadata erhält jeder neu erzeugte Namespace automatisch pod-security.kubernetes.io/enforce: restricted (Kubernetes blockiert unsichere Pods direkt auf API-Ebene) sowie istio.io/dataplane-mode: ambient und istio.io/use-waypoint: waypoint.
+• Kontrollierte Chart-Rollouts pro Service: Über chartVersion in der jeweiligen config.json kann jedes Team das Basis-Chart eigenständig von 1.0.0 auf 1.1.0 hochziehen, ohne dass alle Microservices gleichzeitig migrieren müssen.
+• Optionaler Sync-Schutz für Prod: Falls prod-Deployments nicht vollautomatisch beim Git-Merge, sondern manuell oder über ein Approval-Window ausgerollt werden sollen, lässt sich der Block automated: in Go-Templates per {{- if ne . "prod" }} gezielt auf dev/staging beschränken.

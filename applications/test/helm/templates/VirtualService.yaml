@@ -1,0 +1,55 @@
+{{- if .Values.istio.virtualService.enabled }}
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: {{ include "app.fullname" . }}
+  labels: {{- include "app.labels" . | nindent 4 }}
+spec:
+  hosts: {{- toYaml .Values.istio.virtualService.hosts | nindent 4 }}
+  gateways: {{- toYaml .Values.istio.virtualService.gateways | nindent 4 }}
+  http:
+    - match:
+        - uri:
+            prefix: {{ .Values.istio.virtualService.prefix | default "/" }}
+      retries:
+        attempts: 3
+        perTryTimeout: 2s
+      timeout: 10s
+      route:
+        - destination:
+            host: {{ include "app.fullname" . }}
+            port:
+              number: {{ .Values.service.port }}
+{{- end }}
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: {{ include "app.fullname" . }}-authz
+  labels: {{- include "app.labels" . | nindent 4 }}
+spec:
+  # Ambient-Syntax: bindet an den Service (erfordert Waypoint für L7-Regeln!)
+  targetRefs:
+    - kind: Service
+      group: ""
+      name: {{ include "app.fullname" . }}
+  action: ALLOW
+  rules:
+    # 1. Ingress Gateway (L7)
+    - from:
+        - source:
+            principals: {{- toYaml .Values.istio.allowedPrincipals | nindent 14 }}
+      to:
+        - operation:
+            ports: ["{{ .Values.service.targetPort }}"]
+    # 2. Prometheus Scraping (L7 auf /metrics)
+    {{- if .Values.metrics.enabled }}
+    - from:
+        - source:
+            principals: ["{{ .Values.metrics.prometheusPrincipal }}"]
+      to:
+        - operation:
+            methods: ["GET"]
+            paths: ["{{ .Values.metrics.path }}"]
+            ports: ["{{ .Values.metrics.port }}"]
+    {{- end }}
