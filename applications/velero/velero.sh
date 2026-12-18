@@ -94,7 +94,7 @@ for f in "${yamls[@]}"; do
   echo ""
   echo "Deleting: $f"
   if ! retry "$RETRY_ATTEMPTS" "$RETRY_DELAY" envsubst "$(printf '${%s} ' $(env | cut -d'=' -f1))" < "$f" | $KUBECTL delete --ignore-not-found=true -f -; then
-    die "Failed to delete resources from $f after $RETRY_ATTEMPTS attempts"
+    echo "⚠️ Command failed for "$f" ..." >&2 
   fi
 done
 
@@ -115,7 +115,7 @@ for f in "${yamls[@]}"; do
   echo ""
   echo "Applying: $f"
   if ! retry "$RETRY_ATTEMPTS" "$RETRY_DELAY" envsubst "$(printf '${%s} ' $(env | cut -d'=' -f1))" < "$f" | $KUBECTL apply -f -; then
-    die "Failed to apply $f after $RETRY_ATTEMPTS attempts"
+    echo "⚠️ Command failed for "$f" ..." >&2 
   fi
 done
 
@@ -179,7 +179,7 @@ for f in "${yamls[@]}"; do
   echo ""
   echo "Applying: $f"
   if ! retry "$RETRY_ATTEMPTS" "$RETRY_DELAY" envsubst "$(printf '${%s} ' $(env | cut -d'=' -f1))" < "$f" | $KUBECTL apply -f -; then
-    die "Failed to apply $f after $RETRY_ATTEMPTS attempts"
+    echo "⚠️ Command failed for "$f" ..." >&2 
   fi
 done
 
@@ -266,6 +266,6 @@ for f in "${yamls[@]}"; do
   echo ""
   echo "Applying: $f"
   if ! retry "$RETRY_ATTEMPTS" "$RETRY_DELAY" envsubst "$(printf '${%s} ' $(env | cut -d'=' -f1))" < "$f" | $KUBECTL apply -f -; then
-    die "Failed to apply $f after $RETRY_ATTEMPTS attempts"
+    echo "⚠️ Command failed for "$f" ..." >&2 
   fi
 done

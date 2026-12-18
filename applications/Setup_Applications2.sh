@@ -40,10 +40,23 @@ ${indir}/duplicati/duplicati.sh
 ${indir}/check_running_pods.sh
 echo "👍 ${indir}/duplicati/duplicati.sh" >&2
 
+# cloudlena
+${indir}/cloudlena/cloudlena.sh
+${indir}/cloudlena/helm/helm_deploy.sh
+${indir}/check_running_pods.sh
+echo "👍 ${indir}/cloudlena/cloudlena.sh" >&2
+
+
 cat <<EOF
 #############################################################################################
 #
 # applications are installed
+#
+# Webhook for emailing and alarming over NextCloud Talk is installed. Use it in your services.
+#
+# Velero does automated backups.
+#
+# Configure Duplicati well (and use Webhook)
 #
 # Kittens Wear Velvet: Kyverno, Webhook, Velero 😁
 #

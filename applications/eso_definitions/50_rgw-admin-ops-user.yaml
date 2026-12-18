@@ -1,5 +1,5 @@
-apiVersion: secrets-store.csi.x-k8s.io/v1
-kind: SecretProviderClass
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
 metadata:
   name: rgw-admin-ops-user
   namespace: rook-ceph-external
@@ -8,27 +8,46 @@ metadata:
   annotations:
     keepassxc.folderPath: root-rook-ceph-external
     keepassxc.database: home-alfred-kdbx-kdbx-k8stest-kdbx
-    openbao.mount: kv
-    openbao.key: rook-ceph-external-rgw-admin-ops-user
 spec:
-  provider: openbao
-  parameters:
-    openbaoAddress: http://openbao.openbao.svc:8200
-    openbaoKVVersion: '2'
-    roleName: rook-ceph-external-role
-    objects: |2-
-        - objectName: username
-          secretPath: secret/data/rook-ceph-external/rgw-admin-ops-user
-          secretKey: username
-        - objectName: notes
-          secretPath: secret/data/rook-ceph-external/rgw-admin-ops-user
-          secretKey: notes
-        - objectName: Endpoint
-          secretPath: secret/data/rook-ceph-external/rgw-admin-ops-user
-          secretKey: Endpoint
-        - objectName: accessKey
-          secretPath: secret/data/rook-ceph-external/rgw-admin-ops-user
-          secretKey: accessKey
-        - objectName: secretKey
-          secretPath: secret/data/rook-ceph-external/rgw-admin-ops-user
-          secretKey: secretKey
+  secretStoreRef:
+    name: rook-ceph-external-eso
+    kind: SecretStore
+  refreshInterval: 24h
+  refreshPolicy: Periodic
+  target:
+    name: rgw-admin-ops-user
+    creationPolicy: Owner
+    deletionPolicy: Delete
+    template:
+      type: kubernetes.io/rook
+      metadata:
+        annotations:
+          managed-by: keepass-to-eso-openbao-py
+        labels:
+          managed-by: keepass-to-eso-openbao-py
+  data:
+    - secretKey: username
+      remoteRef:
+        key: rook-ceph-external/rgw-admin-ops-user
+        property: username
+        decodingStrategy: None
+    - secretKey: notes
+      remoteRef:
+        key: rook-ceph-external/rgw-admin-ops-user
+        property: notes
+        decodingStrategy: None
+    - secretKey: Endpoint
+      remoteRef:
+        key: rook-ceph-external/rgw-admin-ops-user
+        property: Endpoint
+        decodingStrategy: None
+    - secretKey: accessKey
+      remoteRef:
+        key: rook-ceph-external/rgw-admin-ops-user
+        property: accessKey
+        decodingStrategy: None
+    - secretKey: secretKey
+      remoteRef:
+        key: rook-ceph-external/rgw-admin-ops-user
+        property: secretKey
+        decodingStrategy: None
