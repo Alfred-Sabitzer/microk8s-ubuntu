@@ -54,7 +54,11 @@ cat <<EOF
 # for harbor there is a basic setup in ./harbor/scripts/post_config.sh
 # This script has to run outside of the cluster (with well configured certificates)
 #
-# Go On with Setup_Applications_Openbao.sh
+# Install all your projects in harbor
+# Note passwords in keepassxc
+# distribute keepassxc into openbao
+#
+# Go On with Setup_Applications2.sh
 #
 #############################################################################################
 EOF
