@@ -5,6 +5,9 @@
 # This script will add the label istio.io/dataplane-mode=ambient to all namespaces
 #
 ################################################################################
+#shopt -o -s errexit    #—Terminates  the shell script  if a command returns an error code.
+#shopt -o -s xtrace #—Displays each command before it is executed.
+#shopt -o -s nounset #-No Variables without definition
 set -euo pipefail
 
 die() {
@@ -15,6 +18,7 @@ die() {
 noLabel() {
 ${KUBECTL} label namespace "$1" istio.io/dataplane-mode- # Correct dataplane-mode label
 ${KUBECTL} label namespace "$1" istio-injection- || true # Remove istio-injection label if present
+${KUBECTL} label namespace "$1" istio.io/use-waypoint- # Correct waypoint label
 }
 
 # Detect kubectl command
@@ -36,18 +40,20 @@ ${KUBECTL} get namespaces -o jsonpath='{.items[*].metadata.name}' | tr ' ' '\n' 
     fi
     echo "Labeling namespace: $namespace"
     ${KUBECTL} label namespace "$namespace" istio.io/dataplane-mode=ambient --overwrite  # Correct dataplane-mode label
-    ${KUBECTL} label namespace "$namespace" istio-injection- || true # Remove istio-injection label if present
-    ${KUBECTL} label namespace "$namespace" monitoring=enabled --overwrite  # Enable monitoring for the namespace
+    ${KUBECTL} label namespace "$namespace" istio-injection=disabled  --overwrite # No Istio Injection
+    ${KUBECTL} label namespace "$namespace" istio.io/use-waypoint=waypoint --overwrite # Waypoint Routing
+    ${KUBECTL} label namespace "$namespace" monitoring=enabled --overwrite  # Enable monitoring for the namespace    
 done
 
-# special treatment for observability namespace
-noLabel "observability"
-noLabel "kiali"
+#special treatment for some namespaces
 noLabel "cert-manager"
-noLabel "metallb-system"
+noLabel "harbor"
+noLabel "kiali"
 noLabel "kube-node-lease"
 noLabel "kube-public"
 noLabel "kube-system"
+noLabel "metallb-system"
+noLabel "observability"
 #
 echo ""
 echo "Completed! All namespaces have been labeled for ambient mode."

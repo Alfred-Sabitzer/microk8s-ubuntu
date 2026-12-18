@@ -179,6 +179,12 @@ if ! $KUBECTL wait --for=condition=Ready pod -l app.kubernetes.io/name=kiali -n 
   echo "Warning: not all Kiali pods reported Ready within timeout. Check: ${KUBECTL} -n ${NAMESPACE} get pods -o wide"
 fi
 
+# echo "Labeling namespace: ${NAMESPACE}"
+# ${KUBECTL} label namespace "${NAMESPACE}" istio.io/dataplane-mode=ambient --overwrite  # Correct dataplane-mode label
+# ${KUBECTL} label namespace "${NAMESPACE}" istio-injection=disabled  --overwrite # No Istio Injection
+# ${KUBECTL} label namespace "${NAMESPACE}" istio.io/use-waypoint=waypoint --overwrite # Waypoint Routing
+# ${KUBECTL} label namespace "${NAMESPACE}" monitoring=enabled --overwrite  # Enable monitoring for the namespace    
+
 echo "Kiali installation finished. Summary:"
 $KUBECTL -n "${NAMESPACE}" get pods,svc,deploy -o wide || true
 
