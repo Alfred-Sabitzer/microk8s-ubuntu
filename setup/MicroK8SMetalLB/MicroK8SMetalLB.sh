@@ -127,8 +127,21 @@ subjects:
 - kind: ServiceAccount
   name: controller
   namespace: metallb-system
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: metallb-speaker-configurationstate
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: metallb-configurationstate-fix
+subjects:
+- kind: ServiceAccount
+  name: speaker
+  namespace: metallb-system
+---
 EOF
-
 
 echo "Waiting a few seconds for services to settle..."
 sleep 5
