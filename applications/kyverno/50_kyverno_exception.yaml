@@ -1,6 +1,6 @@
+# Kyverno PolicyException
+# Excludes selected namespaces from the specified Kyverno policies.
 # Some exceptions for Kyverno policies. These exceptions are used to allow certain resources to bypass specific policies that would otherwise block them. This is useful in cases where certain resources need to be allowed to exist in the cluster, even if they do not meet the requirements of a specific policy.
----
-# This policy excludes some namespaces from all policies. This is necessary because some of the namespaces are used by system components and should not be blocked by policies. For example, the "kube-system" namespace is used by Kubernetes itself, and the "kyverno" namespace is used by Kyverno. Excluding these namespaces from all policies ensures that they can function properly without being blocked by any policies.
 apiVersion: policies.kyverno.io/v1
 kind: PolicyException
 metadata:
@@ -44,8 +44,9 @@ spec:
       kind: ValidatingPolicy
     - name: check-image
       kind: ImageValidatingPolicy
+
   matchConditions:
-    - name: velero-namespace
+    - name: excluded-namespaces
       expression: >-
         object.metadata.namespace in [
           "cert-manager",
@@ -68,7 +69,7 @@ spec:
           "rook-ceph-system",
           "rook-ceph-external",
           "velero",
-          "velero-ui",
+          "velero-ui"
         ]
----
 #          "webhook"
+---
