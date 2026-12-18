@@ -58,7 +58,9 @@ cat <<EOF
 #
 # Configure Duplicati well (and use Webhook)
 #
-# Kittens Wear Velvet: Kyverno, Webhook, Velero 😁
+# cloudlena is available.
+#
+# Kittens Wear Velvet: Kyverno, Webhook, Velero, Duplicati, Cloudlena 😁
 #
 #############################################################################################
 EOF
