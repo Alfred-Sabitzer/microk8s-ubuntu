@@ -18,13 +18,34 @@ on_error() {
 
 trap on_error EXIT
 
+# kyverno
+${indir}/kyverno/kyverno.sh
+${indir}/kyverno/kyverno_dashboards.sh
+${indir}/check_running_pods.sh
+echo "👍 ${indir}/kyverno/kyverno.sh" >&2
+
+# webhook
+${indir}/webhook/webhook.sh
+${indir}/webhook/helm/helm_deploy.sh
+${indir}/check_running_pods.sh
+echo "👍 ${indir}/webhook/webhook.sh" >&2
+
+# velero
+${indir}/velero/velero.sh
+${indir}/check_running_pods.sh
+echo "👍 ${indir}/velero/velero.sh" >&2
+
+# duplicati
+${indir}/duplicati/duplicati.sh
+${indir}/check_running_pods.sh
+echo "👍 ${indir}/duplicati/duplicati.sh" >&2
+
 cat <<EOF
 #############################################################################################
 #
-# OpenBao is installed
-# Do the provisioning with values from keepassxc
+# applications are installed
 #
-# Go On with Setup_Applications2.sh
+# Kittens Wear Velvet: Kyverno, Webhook, Velero 😁
 #
 #############################################################################################
 EOF
