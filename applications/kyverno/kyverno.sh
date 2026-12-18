@@ -99,7 +99,7 @@ export RETRY_DELAY="${RETRY_DELAY:-5}"
 delete_yaml_resources() {
   local file="$1"
   if ! retry "$RETRY_ATTEMPTS" "$RETRY_DELAY" envsubst < "$file" | ${KUBECTL_CMD} delete --ignore-not-found=true -f -; then
-    die "❌ Failed to delete resources from $file"
+    echo "⚠️ Command failed for "$file" ..." >&2 
   fi
 }
 
