@@ -1,0 +1,56 @@
+# 11. PrometheusRule-Alertmanager.yaml
+# Neben dem Webhook sollte auch Alertmanager selbst überwacht werden.
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+
+metadata:
+  name: alertmanager-self-monitoring
+  namespace: observability
+
+  labels:
+    release: kube-prom-stack
+
+spec:
+  groups:
+    - name: alertmanager.self.monitoring
+
+      rules:
+
+        - alert: AlertmanagerWebhookNotificationFailed
+
+          expr: |
+            increase(
+              alertmanager_notifications_failed_total{
+                integration="webhook"
+              }[5m]
+            ) > 0
+
+          for: 1m
+
+          labels:
+            severity: critical
+            fallback: "true"
+
+          annotations:
+            summary: "Alertmanager webhook delivery failed"
+            description: >-
+              Alertmanager was unable to deliver
+              notifications to a webhook receiver.
+
+        - alert: AlertmanagerConfigReloadFailed
+
+          expr: |
+            alertmanager_config_last_reload_successful == 0
+
+          for: 2m
+
+          labels:
+            severity: critical
+            fallback: "true"
+
+          annotations:
+            summary: "Alertmanager configuration reload failed"
+---
+# Der erste Alert ist besonders wichtig, weil er Fehler erkennt, die bereits bei der Kommunikation zwischen Alertmanager und Webhook auftreten.
+# Ein vollständiger Alertmanager-Ausfall kann allerdings nicht zuverlässig durch denselben Alertmanager gemeldet werden. Dafür ist ein externer Watchdog notwendig.

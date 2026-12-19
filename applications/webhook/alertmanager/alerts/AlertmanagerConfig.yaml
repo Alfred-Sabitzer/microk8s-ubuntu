@@ -1,0 +1,109 @@
+# 6. AlertmanagerConfig.yaml
+# Das ist die zentrale Konfiguration, welche deine bisherige native alertmanager.yaml ersetzt.
+---
+apiVersion: monitoring.coreos.com/v1alpha1
+kind: AlertmanagerConfig
+
+metadata:
+  name: webhook-alertmanager-config
+  namespace: observability
+
+spec:
+  route:
+    receiver: webhook
+
+    groupBy:
+      - alertname
+      - severity
+
+    groupWait: 30s
+    groupInterval: 5m
+    repeatInterval: 4h
+
+    routes:
+
+      # All webhook-related failures bypass the webhook
+      - receiver: webhook-failure-email
+
+        matchers:
+          - name: fallback
+            matchType: "="
+            value: "true"
+
+        groupWait: 10s
+        groupInterval: 1m
+        repeatInterval: 5m
+        continue: false
+
+      # Critical alerts
+      - receiver: webhook
+
+        matchers:
+          - name: severity
+            matchType: "="
+            value: critical
+
+        repeatInterval: 15m
+
+      # High severity alerts
+      - receiver: webhook
+
+        matchers:
+          - name: severity
+            matchType: "="
+            value: high
+
+        repeatInterval: 1h
+
+      # Medium severity alerts
+      - receiver: webhook
+
+        matchers:
+          - name: severity
+            matchType: "="
+            value: medium
+
+        repeatInterval: 4h
+
+      # Low severity alerts
+      - receiver: webhook
+
+        matchers:
+          - name: severity
+            matchType: "="
+            value: low
+
+        repeatInterval: 24h
+
+  receivers:
+
+    - name: webhook
+
+      webhookConfigs:
+        - url: "http://webhook-webhook.webhook.svc.cluster.local:8080"
+          sendResolved: true
+          maxAlerts: 0
+
+    - name: webhook-failure-email
+
+      emailConfigs:
+        - to: "${ALERTMANAGER_EMAIL_TO}"
+          from: "${ALERTMANAGER_EMAIL_FROM}"
+
+          smarthost: "${ALERTMANAGER_EMAIL_SMARTHOST}"
+
+          authUsername: "${ALERTMANAGER_EMAIL_AUTHUSERNAME}"
+
+          authPassword:
+            name: alertmanager-smtp
+            key: password
+
+          requireTLS: true
+          sendResolved: true
+
+          headers:
+            - key: Subject
+              value: '[CRITICAL] Webhook failure - {{ .Status | toUpper }}'
+---
+# Die SMTP-Konfiguration wird hier direkt beim Receiver hinterlegt, da die globale native SMTP-Konfiguration nicht eins zu eins Bestandteil von AlertmanagerConfig.spec ist.
+# Auch global.resolve_timeout wird nicht direkt übernommen. Der Alertmanager-Standardwert beträgt bereits fünf Minuten.

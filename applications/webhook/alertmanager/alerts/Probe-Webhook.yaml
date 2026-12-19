@@ -1,0 +1,29 @@
+---
+apiVersion: monitoring.coreos.com/v1
+kind: Probe
+
+metadata:
+  name: webhook-availability
+  namespace: observability
+
+  labels:
+    release: kube-prom-stack
+
+spec:
+  jobName: webhook
+  interval: 30s
+  scrapeTimeout: 10s
+
+  module: http_2xx
+
+  prober:
+    url: blackbox-exporter-prometheus-blackbox-exporter.observability.svc.cluster.local:9115
+
+  targets:
+    staticConfig:
+      static:
+        - http://webhook-webhook.webhook.svc.cluster.local:8080/healthz
+
+      labels:
+        component: webhook
+---

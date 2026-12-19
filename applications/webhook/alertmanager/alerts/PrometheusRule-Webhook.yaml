@@ -1,0 +1,132 @@
+# 7. PrometheusRule-Webhook.yaml
+# Hier würde ich deine beiden bestehenden Regeldefinitionen zusammenführen und um zusätzliche Checks ergänzen.
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+
+metadata:
+  name: webhook-self-monitoring
+  namespace: observability
+
+  labels:
+    release: kube-prom-stack
+
+spec:
+  groups:
+
+    - name: webhook_self_monitoring
+      interval: 30s
+
+      rules:
+
+        # Go application metrics endpoint unavailable
+        - alert: WebhookServiceDown
+
+          expr: |
+            up{job="alertmanager-webhook"} == 0
+
+          for: 1m
+
+          labels:
+            severity: critical
+            fallback: "true"
+            component: webhook
+
+          annotations:
+            summary: "Alertmanager Webhook service is DOWN"
+            description: >-
+              The Go webhook service on
+              {{ $labels.instance }} is unreachable.
+
+        # Scrape target is missing completely
+        - alert: WebhookMetricsMissing
+
+          expr: |
+            absent(up{job="alertmanager-webhook"})
+
+          for: 2m
+
+          labels:
+            severity: critical
+            fallback: "true"
+            component: webhook
+
+          annotations:
+            summary: "Webhook metrics are missing"
+            description: >-
+              No Prometheus scrape target exists
+              for the webhook service.
+
+        # SMTP or Nextcloud delivery errors
+        - alert: WebhookDeliveryFailed
+
+          expr: |
+            increase(
+              alertmanager_webhook_requests_total{
+                status="error"
+              }[5m]
+            ) > 0
+
+          for: 1m
+
+          labels:
+            severity: critical
+            fallback: "true"
+            component: webhook
+
+          annotations:
+            summary: >-
+              Webhook delivery error
+              ({{ $labels.channel }})
+
+            description: >-
+              The webhook encountered delivery
+              errors via {{ $labels.channel }}
+              during the last 5 minutes.
+
+        # HTTP endpoint unavailable
+        - alert: WebhookUnavailable
+
+          expr: |
+            probe_success{job="webhook"} == 0
+
+          for: 2m
+
+          labels:
+            severity: critical
+            fallback: "true"
+            component: webhook
+
+          annotations:
+            summary: "Webhook endpoint unavailable"
+            description: >-
+              The webhook HTTP endpoint has been
+              unreachable for more than 2 minutes.
+
+        # Blackbox monitoring is missing
+        - alert: WebhookProbeMissing
+
+          expr: |
+            absent(probe_success{job="webhook"})
+
+          for: 2m
+
+          labels:
+            severity: critical
+            fallback: "true"
+            component: webhook
+
+          annotations:
+            summary: "Webhook monitoring missing"
+            description: >-
+              No webhook probe metrics are available.
+---
+# Damit ergeben sich fünf unterschiedliche Überwachungsszenarien.
+
+# Alert	Überwachungsgegenstand	Receiver
+# WebhookServiceDown	Go-Prozess bzw. Metrics-Endpunkt	SMTP
+# WebhookMetricsMissing	Prometheus Scrape-Target	SMTP
+# WebhookDeliveryFailed	SMTP-/Nextcloud-Delivery	SMTP
+# WebhookUnavailable	HTTP-Verfügbarkeit	SMTP
+# WebhookProbeMissing	Blackbox Monitoring	SMTP
+# Mehrere dieser Alerts können gleichzeitig auftreten. Bei Bedarf können wir zusätzliche Inhibition Rules definieren, um redundante Benachrichtigungen zu vermeiden.

@@ -1,0 +1,31 @@
+apiVersion: secrets-store.csi.x-k8s.io/v1
+kind: SecretProviderClass
+metadata:
+  name: grafana-admin
+  namespace: observability
+  labels:
+    app.kubernetes.io/managed-by: keepass-to-eso-openbao-py
+  annotations:
+    keepassxc.folderPath: root-observability
+    keepassxc.database: home-alfred-kdbx-kdbx-k8stest-kdbx
+    openbao.mount: kv
+    openbao.key: observability-grafana-admin
+spec:
+  provider: openbao
+  parameters:
+    openbaoAddress: http://openbao.openbao.svc:8200
+    openbaoKVVersion: '2'
+    roleName: observability-role
+    objects: |2-
+        - objectName: username
+          secretPath: secret/data/observability/grafana-admin
+          secretKey: username
+        - objectName: password
+          secretPath: secret/data/observability/grafana-admin
+          secretKey: password
+        - objectName: url
+          secretPath: secret/data/observability/grafana-admin
+          secretKey: url
+        - objectName: notes
+          secretPath: secret/data/observability/grafana-admin
+          secretKey: notes

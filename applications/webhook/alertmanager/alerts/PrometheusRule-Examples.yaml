@@ -1,0 +1,49 @@
+# 10. PrometheusRule-Examples.yaml
+# Die Severity-Beispiele würde ich als standardmäßig deaktivierte Testregeln implementieren.
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+
+metadata:
+  name: webhook-severity-examples
+  namespace: observability
+
+  labels:
+    release: kube-prom-stack
+
+spec:
+  groups:
+    - name: webhook.examples
+      interval: 15s
+
+      rules:
+
+        - alert: ExampleCriticalAlert
+          expr: vector(1) == 0
+          labels:
+            severity: critical
+          annotations:
+            summary: "Critical example"
+
+        - alert: ExampleHighAlert
+          expr: vector(1) == 0
+          labels:
+            severity: high
+          annotations:
+            summary: "High example"
+
+        - alert: ExampleMediumAlert
+          expr: vector(1) == 0
+          labels:
+            severity: medium
+          annotations:
+            summary: "Medium example"
+
+        - alert: ExampleLowAlert
+          expr: vector(1) == 0
+          labels:
+            severity: low
+          annotations:
+            summary: "Low example"
+---
+# Durch Änderung auf vector(1) == 1 kann der jeweilige Alert aktiviert werden.
