@@ -2,8 +2,7 @@ replicaCount: 1
 
 image:
   registry: harbor.test.slainte.at
-  project: webhook
-  repository: webhook
+  project: dummy
   tag: "20261121"
   digest: ""
   strategy: RollingUpdate
@@ -32,7 +31,7 @@ serviceAccount:
   annotations: {}
   # The name of the service account to use.
   # If not set and create is true, a name is generated using the fullname template
-  name: "busybox-sa"
+  name: "dummy-sa"
   automountServiceAccountToken: false
   
 # -- CIS-konformer Pod-SecurityContext (erfüllt Pod Security Standard "restricted")
@@ -63,7 +62,7 @@ resources:
     memory: 512Mi
 
 persistence:
-  enabled: true
+  enabled: false
   storageClass: "ceph-rbd"
   accessMode: ReadWriteOnce
   size: 5Gi
@@ -88,7 +87,7 @@ istio:
   virtualService:
     enabled: true
     hosts:
-      - "busybox.test.slainte.at"
+      - "dummy.test.slainte.at"
     gateways:
       - "istio-gateways/slainte-at"
     prefix: "/"

@@ -33,7 +33,6 @@ build.image: {{ .Values.image.repository | quote }}
 build.registry: {{ .Values.image.registry | quote }}
 {{- end -}}
 
-{{- define "app.SelectorLabels" -}}
-app: {{ .Release.Name }}
+{{- define "app.selectorLabels" -}}
+app: {{ .Values.image.repository | quote }}
 tag: {{ .Values.image.tag | quote }}
-{{- end -}}

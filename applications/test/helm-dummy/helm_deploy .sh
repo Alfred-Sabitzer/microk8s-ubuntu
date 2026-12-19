@@ -3,7 +3,7 @@
 set -Eeuo pipefail
 
 ACTION="${1:-check}"
-ENVIRONMENT_FILE="${2:-test.env}"
+ENVIRONMENT_FILE="${2:-dummy.env}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 log() {
