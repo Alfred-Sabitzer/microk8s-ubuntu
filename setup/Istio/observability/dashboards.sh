@@ -56,10 +56,10 @@ declare -A DASHBOARDS=(
   ["cert-manager"]="11001"
   ["loki-dashboard-for-istio-service-nesh"]="14876"
   ["loki-stack-monitoring"]="14055"
-  ["loki-logging-dashboard"]="12611"
+  ["loki-kubernetes-logs"]="15141"
+  ["loki-lubernetes-namespace-pod"]="13639"
   ["loki-logging-dashboard"]="12611"
   ["loki-container-log-dashboard"]="16966"
-  ["loki-kubernetes-logs"]="15141"
   ["ceph-cluster-overview"]="2842"
   ["ceph-osd"]="5336"
   ["ceph-pools"]="5342"
@@ -73,10 +73,20 @@ for name in "${!DASHBOARDS[@]}"; do
   id="${DASHBOARDS[$name]}"
   curl -sSL \
     "https://grafana.com/api/dashboards/${id}/revisions/latest/download" \
-    -o "${TMPDIR}/${name}.json"
+    -o "${TMPDIR}/${name}.grafana"
 
   # Fix datasource
-  sed -i \
+  # sed -i \
+  #   -e 's/\${DS_PROMETHEUS}/Prometheus/g' \
+  #   -e 's/"datasource": null/"datasource": "Prometheus"/g' \
+  #   -e 's/\${DS_LOKI}/loki/g' \
+  #   -e 's/\${DS_PROMXY}/Prometheus/g' \
+  #   -e 's/\${DS_PROMETHEUS-LAB}/Prometheus/g' \
+  #   -e 's/-- Grafana --/Prometheus/g' \
+  #   -e 's/\$Datasource/Prometheus/g' \
+  #   "${TMPDIR}/${name}.json"
+
+  sed  \
     -e 's/\${DS_PROMETHEUS}/Prometheus/g' \
     -e 's/"datasource": null/"datasource": "Prometheus"/g' \
     -e 's/\${DS_LOKI}/loki/g' \
@@ -84,7 +94,7 @@ for name in "${!DASHBOARDS[@]}"; do
     -e 's/\${DS_PROMETHEUS-LAB}/Prometheus/g' \
     -e 's/-- Grafana --/Prometheus/g' \
     -e 's/\$Datasource/Prometheus/g' \
-    "${TMPDIR}/${name}.json"
+    "${TMPDIR}/${name}.grafana" > "${TMPDIR}/${name}.json"
 
 done
 

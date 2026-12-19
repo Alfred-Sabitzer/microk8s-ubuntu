@@ -1,5 +1,6 @@
 ---
 # Log aggregation | Log querying and analysis
+# There is no loki dashboard. But there are some grafana boards (ID 13639, ID 15141, ID 14055)
 apiVersion: networking.istio.io/v1
 kind: VirtualService
 metadata:
@@ -16,7 +17,7 @@ spec:
         prefix: /
     route:
     - destination:
-        host: loki
+        host: loki.observability.svc.cluster.local
         port:
           number: 3100
 ---
