@@ -36,4 +36,3 @@ build.registry: {{ .Values.image.registry | quote }}
 {{- define "app.selectorLabels" -}}
 app: {{ .Values.image.repository | quote }}
 tag: {{ .Values.image.tag | quote }}
-{{- end -}}

@@ -20,6 +20,7 @@ hostPID: false
 hostIPC: false
 
 service:
+  enabled: false
   type: ClusterIP
   port: 80
   targetPort: 8080
@@ -32,7 +33,8 @@ serviceAccount:
   # The name of the service account to use.
   # If not set and create is true, a name is generated using the fullname template
   name: "busybox-sa"
-
+  automountServiceAccountToken: false
+  
 # -- CIS-konformer Pod-SecurityContext (erfüllt Pod Security Standard "restricted")
 podSecurityContext:
   runAsNonRoot: true

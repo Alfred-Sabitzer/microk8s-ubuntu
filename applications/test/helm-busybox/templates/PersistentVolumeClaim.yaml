@@ -1,4 +1,4 @@
-{{- if .Values.persistence.data.enabled }}
+{{- if .Values.persistence.enabled }}
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
@@ -8,10 +8,11 @@ metadata:
   labels:
     {{- include "app.labels" . | nindent 4 }}
 spec:
-  storageClassName: {{ .Values.persistence.data.storageClassName | quote }}
+  storageClassName: {{ .Values.persistence.storageClass | quote }}
   accessModes:
-    - {{ .Values.persistence.data.accessMode }}
+    - {{ .Values.persistence.accessMode }}
   resources:
     requests:
-      storage: {{ .Values.persistence.data.size }}
+      storage: {{ .Values.persistence.size }}
+---
 {{- end }}
