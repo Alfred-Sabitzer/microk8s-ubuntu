@@ -1,4 +1,0 @@
-# GPG
-
-Handle GPG Requests.
-
