@@ -1,0 +1,302 @@
+replicaCount: 2
+
+image:
+  repository: ghcr.io/org/service
+  tag: "" # Pflichtfeld via values.schema.json / required
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8080
+
+securityContext:
+  runAsUser: 10001
+  runAsGroup: 10001
+  fsGroup: 10001
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+persistence:
+  enabled: false
+  storageClass: ""
+  accessMode: ReadWriteOnce
+  size: 5Gi
+  mountPath: /data
+
+metrics:
+  enabled: true
+  port: 8080
+  path: /metrics
+  prometheusNamespace: monitoring
+  sidecarInjected: false # Steuert PeerAuthentication für Plaintext-Scrape
+
+istio:
+  ingressNamespace: istio-ingress
+  allowedPrincipals:
+    - "cluster.local/ns/istio-ingress/sa/istio-ingressgateway-service-account"
+
+
+metrics:
+  enabled: true
+  port: 8080
+  path: /metrics
+  prometheusNamespace: monitoring
+  prometheusPrincipal: "cluster.local/ns/monitoring/sa/prometheus-k8s"
+  serviceMonitor:
+    enabled: true
+    interval: 30s
+    labels:
+      release: kube-prometheus-stack
+
+istio:
+  ingressNamespace: istio-ingress
+  allowedPrincipals:
+    - "cluster.local/ns/istio-ingress/sa/istio-ingressgateway-service-account"
+  virtualService:
+    enabled: true
+    hosts:
+      - "https://example.com"
+    gateways:
+      - "istio-ingress/main-gateway"
+    prefix: "/my-service"
+
+autoscaling:
+  hpa:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 10
+    targetCPUUtilizationPercentage: 75
+  vpa:
+    enabled: true
+    updateMode: "Auto" # Oder "Off" für reines Rightsizing-Monitoring
+    controlledResources: ["memory"] # Konfliktfrei neben CPU-HPA
+
+pdb:
+  enabled: true
+  minAvailable: 1
+############################################################################################
+
+# -- Anzahl der Replicas (wird ignoriert, sobald autoscaling.hpa.enabled: true ist)
+replicaCount: 2
+
+image:
+  # -- Container-Registry & Image-Name (Pflichtfeld)
+  repository: ghcr.io/deine-org/mein-microservice
+  # -- Immer unveränderliche Tags oder SHA-Digests statt :latest nutzen
+  tag: "1.0.0"
+  pullPolicy: IfNotPresent
+
+# -- Optionale Pull-Secrets für private Registries
+imagePullSecrets: []
+
+serviceAccount:
+  create: true
+  # -- CIS-Hardening: API-Token nur mounten, wenn der Pod wirklich mit der K8s-API spricht
+  automountServiceAccountToken: false
+  annotations: {}
+
+# -- CIS-konformer Pod-SecurityContext (erfüllt Pod Security Standard "restricted")
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 10001
+  runAsGroup: 10001
+  fsGroup: 10001
+  fsGroupChangePolicy: "OnRootMismatch"
+  seccompProfile:
+    type: RuntimeDefault
+
+# -- CIS-konformer Container-SecurityContext
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  runAsNonRoot: true
+  capabilities:
+    drop:
+      - ALL
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8080
+
+# -- Health Checks (für Zero-Downtime-Rollouts & Selbstheilung)
+probes:
+  liveness:
+    path: /healthz
+    initialDelaySeconds: 10
+    periodSeconds: 15
+  readiness:
+    path: /readyz
+    initialDelaySeconds: 5
+    periodSeconds: 10
+
+# -- Ressourcen-Limits (Pflicht für stabile Scheduling-Entscheidungen & HPA/VPA)
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+# -- Persistenter Speicher (Hinweis: Bei ReadWriteOnce kein HPA aktivieren!)
+persistence:
+  enabled: false
+  storageClass: ""
+  accessMode: ReadWriteOnce
+  size: 5Gi
+  mountPath: /data
+
+# -- Observability & Prometheus Scraping
+metrics:
+  enabled: true
+  port: 8080
+  path: /metrics
+  prometheusNamespace: monitoring
+  # -- SPIFFE-Identität des Prometheus ServiceAccounts im Ambient Mesh
+  prometheusPrincipal: "cluster.local/ns/monitoring/sa/prometheus-k8s"
+  serviceMonitor:
+    enabled: true
+    interval: 30s
+    scrapeTimeout: 10s
+    # -- Muss zum serviceMonitorSelector deines Prometheus Operators passen
+    labels:
+      release: kube-prometheus-stack
+
+# -- Istio Ambient Mode & Zero-Trust Regeln
+istio:
+  ingressNamespace: istio-ingress
+  # -- Name des Waypoint-Proxys im selben Namespace (für NetworkPolicy & L7-AuthZ)
+  waypointName: waypoint
+  # -- Erlaubte SPIFFE-Identitäten für eingehenden App-Traffic
+  allowedPrincipals:
+    - "cluster.local/ns/istio-ingress/sa/istio-ingressgateway-service-account"
+  virtualService:
+    enabled: true
+    hosts:
+      - "https://example.com"
+    gateways:
+      - "istio-ingress/main-gateway"
+    prefix: "/my-service"
+    timeout: 10s
+    retries:
+      attempts: 3
+      perTryTimeout: 2s
+
+# -- Horizontale & Vertikale Skalierung (konfliktfrei konfiguriert)
+autoscaling:
+  hpa:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 10
+    targetCPUUtilizationPercentage: 75
+  vpa:
+    enabled: true
+    # -- "Off" = nur Empfehlungen; "Auto" = automatische Anpassung (dann nur memory!)
+    updateMode: "Auto"
+    controlledResources:
+      - memory
+    minAllowed:
+      cpu: 50m
+      memory: 64Mi
+    maxAllowed:
+      cpu: "2"
+      memory: 2Gi
+
+# -- Schutz gegen gleichzeitige Pod-Ausfälle bei Node-Wartung
+pdb:
+  enabled: true
+  minAvailable: 1
+
+# -- Konfiguration über ConfigMaps & bestehende Secrets (nie Klartext hier ablegen!)
+env: []
+  # - name: LOG_LEVEL
+  #   value: "info"
+
+# -- Referenziert ein via External Secrets / Sealed Secrets erstelltes K8s Secret
+existingSecret: ""
+
+
+##########################################################################################
+
+replicaCount: 1
+
+image:
+  registry: harbor.test.slainte.at
+  project: test
+  repository: test
+  tag: "20261121"
+  digest: ""
+  pullPolicy: IfNotPresent
+  pullSecrets:
+    - harbor-pull
+
+buildInfo:
+  tool: podman
+
+deployment:
+  enabled: true
+  restartPolicy: Always
+
+# Default values for test.
+# This is a YAML-formatted file.
+# Declare variables to be passed into your templates.
+
+nameOverride: "test"
+fullnameOverride: "test"
+
+serviceAccount:
+  # Specifies whether a service account should be created
+  create: false
+  # Annotations to add to the service account
+  annotations: {}
+  # The name of the service account to use.
+  # If not set and create is true, a name is generated using the fullname template
+  name: "test-sa"
+
+podAnnotations: {}
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  runAsGroup: 1000
+  fsGroup: 1000
+  fsGroupChangePolicy: OnRootMismatch
+  seccompProfile:
+    type: RuntimeDefault
+
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  privileged: false
+  runAsNonRoot: true
+  runAsUser: 1000
+  capabilities:
+    drop:
+      - ALL
+
+service:
+  type: ClusterIP
+  port: 8080
+  # ClusterIP or LoadBalancer
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 512Mi
+  limits:
+    cpu: 500m
+    memory: 1G
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity: {}

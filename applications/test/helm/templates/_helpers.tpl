@@ -1,8 +1,8 @@
-{{- define "test.name" -}}
+{{- define "app.name" -}}
 {{- default .Chart.Name .Values.nameOverride | trunc 63 | trimSuffix "-" -}}
 {{- end -}}
 
-{{- define "test.fullname" -}}
+{{- define "app.fullname" -}}
 {{- if .Values.fullnameOverride -}}
 {{- .Values.fullnameOverride | trunc 63 | trimSuffix "-" -}}
 {{- else -}}
@@ -15,17 +15,17 @@
 {{- end -}}
 {{- end -}}
 
-{{- define "test.labels" -}}
+{{- define "app.labels" -}}
 app: {{ .Release.Name }}
 tag: {{ .Values.image.tag | quote }}
-app.kubernetes.io/name: {{ include "test.name" . }}
+app.kubernetes.io/name: {{ include "app.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}
 app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
 app.kubernetes.io/managed-by: {{ .Release.Service }}
 helm.sh/chart: {{ printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" }}
 {{- end -}}
 
-{{- define "test.annotations" -}}
+{{- define "app.annotations" -}}
 build.tool: {{ .Values.buildInfo.tool | quote }}
 build.tag: {{ .Values.image.tag | quote }}
 build.project: {{ .Values.image.project | quote }}
@@ -33,7 +33,7 @@ build.image: {{ .Values.image.repository | quote }}
 build.registry: {{ .Values.image.registry | quote }}
 {{- end -}}
 
-{{- define "test.SelectorLabels" -}}
+{{- define "app.SelectorLabels" -}}
 app: {{ .Release.Name }}
 tag: {{ .Values.image.tag | quote }}
 {{- end -}}

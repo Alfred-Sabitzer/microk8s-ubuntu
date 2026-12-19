@@ -53,9 +53,9 @@ require_command envsubst
 require_command sudo
 require_command microk8s
 
-KUBECTL="sudo microk8s kubectl"
+KUBECTL_CMD="sudo microk8s kubectl"
 HELM="sudo microk8s helm"
-export NAMESPACE="${TESZ_NAMESPACE:-test}"
+export NAMESPACE="${TEST_NAMESPACE:-test}"
 
 WAIT_SECONDS="${WAIT_SECONDS:-180}"
 RETRY_ATTEMPTS="${RETRY_ATTEMPTS:-5}"
