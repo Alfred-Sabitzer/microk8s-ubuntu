@@ -3,72 +3,73 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ include "test.fullname" . }}
-  namespace: {{ .Release.Namespace }}
-  labels:
-    {{- include "test.labels" . | nindent 4 }}
+  name: {{ include "app.fullname" . }}
+  labels: {{- include "app.labels" . | nindent 4 }}
 spec:
-  selector:
-    matchLabels:
-      {{- include "test.SelectorLabels" . | nindent 6 }}
-  replicas: 1
+  replicas: {{ .Values.replicaCount }}
   strategy:
-    type: Recreate
+    type: {{ .Values.image.strategy }}
+  selector:
+    matchLabels: {{- include "app.selectorLabels" . | nindent 6 }}
   template:
     metadata:
-      {{- with .Values.podAnnotations }}
+      labels: {{- include "app.selectorLabels" . | nindent 8 }}
       annotations:
-        {{- toYaml . | nindent 8 }}
-      {{- end }}
-      labels:
-        {{- include "test.SelectorLabels" . | nindent 8 }}
+        # Optional: Falls Istio Prometheus-Metriken automatisch mergen soll
+        prometheus.io/scrape: "{{ .Values.metrics.enabled }}"
+        prometheus.io/port: "{{ .Values.metrics.port }}"
+        prometheus.io/path: "{{ .Values.metrics.path }}"
     spec:
       {{- with .Values.image.pullSecrets }}
       imagePullSecrets:
         {{- range . }}
         - name: {{ . | quote }}
         {{- end }}
-      {{- end }}
-      serviceAccountName: {{ .Values.serviceAccount.name }}
+      {{- end }}    
+      serviceAccountName: {{ include "app.serviceAccountName" . }}
+      automountServiceAccountToken: false
       securityContext:
-        {{- toYaml .Values.podSecurityContext | nindent 8 }}
-
+        runAsNonRoot: true
+        runAsUser: {{ .Values.securityContext.runAsUser | default 10001 }}
+        runAsGroup: {{ .Values.securityContext.runAsGroup | default 10001 }}
+        fsGroup: {{ .Values.securityContext.fsGroup | default 10001 }}
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: {{ .Chart.Name }}
-          {{- if .Values.image.digest }}
-          image: {{ printf "%s/%s/%s@%s" .Values.image.registry .Values.image.project .Values.image.repository .Values.image.digest | quote }}
-          {{- else }}
-          image: {{ printf "%s/%s/%s:%s" .Values.image.registry .Values.image.project .Values.image.repository .Values.image.tag | quote }}
-          {{- end }}
-
-          command: ["sh", "-c", "while true; do date; sleep 5; done"] # List mounted files every 5 seconds for verification
-
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          command: ["sh", "-c", "while true; do date; sleep 5; done"] # List mounted files every 5 seconds for verification          
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           securityContext:
-            {{- toYaml .Values.containerSecurityContext | nindent 12 }}
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            capabilities:
+              drop: ["ALL"]
           ports:
             - name: http
-              containerPort: {{ .Values.service.port }}
+              containerPort: {{ .Values.service.targetPort }}
               protocol: TCP
-
-          # 5. Temporärer beschreibbarer Speicher (Nur falls die App temporäre Daten/Logs schreiben MUSS)
+            {{- if .Values.metrics.enabled }}
+            - name: http-metrics
+              containerPort: {{ .Values.metrics.port }}
+              protocol: TCP
+            {{- end }}
+          resources: {{- toYaml .Values.resources | nindent 12 }}
           volumeMounts:
-            - mountPath: /tmp
-              name: tmp-volume
+            - name: tmp
+              mountPath: /tmp
+            {{- if .Values.persistence.enabled }}
+            - name: data
+              mountPath: {{ .Values.persistence.mountPath }}
+            {{- end }}
       volumes:
-        - name: tmp-volume
+        - name: tmp
           emptyDir: {}
-      {{- with .Values.nodeSelector }}
-      nodeSelector:
-        {{- toYaml . | nindent 8 }}
-      {{- end }}
-      {{- with .Values.affinity }}
-      affinity:
-        {{- toYaml . | nindent 8 }}
-      {{- end }}
-      {{- with .Values.tolerations }}
-      tolerations:
-        {{- toYaml . | nindent 8 }}
-      {{- end }}
+        {{- if .Values.persistence.enabled }}
+        - name: data
+          persistentVolumeClaim:
+            claimName: {{ include "app.fullname" . }}-data
+        {{- end }}
 ---
 {{- end }}
