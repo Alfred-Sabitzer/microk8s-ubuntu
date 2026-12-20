@@ -10,7 +10,7 @@ metadata:
     release: kube-prom-stack
 
 spec:
-  jobName: webhook
+  jobName: webhook-webhook
   interval: 30s
   scrapeTimeout: 10s
 

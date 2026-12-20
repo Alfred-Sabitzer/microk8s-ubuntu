@@ -23,7 +23,7 @@ spec:
         - alert: WebhookServiceDown
 
           expr: |
-            up{job="alertmanager-webhook"} == 0
+            up{job="webhook-webhook"} == 0
 
           for: 1m
 
@@ -42,7 +42,7 @@ spec:
         - alert: WebhookMetricsMissing
 
           expr: |
-            absent(up{job="alertmanager-webhook"})
+            absent(up{job="webhook-webhook"})
 
           for: 2m
 
@@ -88,7 +88,7 @@ spec:
         - alert: WebhookUnavailable
 
           expr: |
-            probe_success{job="webhook"} == 0
+            probe_success{job="webhook-webhook"} == 0
 
           for: 2m
 
@@ -107,7 +107,7 @@ spec:
         - alert: WebhookProbeMissing
 
           expr: |
-            absent(probe_success{job="webhook"})
+            absent(probe_success{job="webhook-webhook"})
 
           for: 2m
 
