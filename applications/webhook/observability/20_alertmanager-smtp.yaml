@@ -46,3 +46,8 @@ spec:
         key: observability/alertmanager-smtp
         property: notes
         decodingStrategy: None
+    - secretKey: email_from
+      remoteRef:
+        key: observability/alertmanager-smtp
+        property: email_from
+        decodingStrategy: None

@@ -80,7 +80,7 @@ spec:
     - name: webhook
 
       webhookConfigs:
-        - url: "http://webhook-webhook.webhook.svc.cluster.local:8080"
+        - url: "http://webhook-webhook.webhook.svc.cluster.local:8080/webhook/email"
           sendResolved: true
           maxAlerts: 0
 

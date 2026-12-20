@@ -105,12 +105,12 @@ echo " "
 
 # get info from the secret
 export ALERTMANAGER_SECRET_NAME=$(${KUBECTL} get secret -n "$NAMESPACE" | grep alertmanager-smtp | awk '{print $1}')
-export ALERTMANAGER_EMAIL_TO=$(${KUBECTL} microk8s kubectl get secret "$ALERTMANAGER_SECRET_NAME" -n "$NAMESPACE" -o jsonpath='{.data.username}' | base64 --decode)
-export ALERTMANAGER_PASSWORD=$(${KUBECTL} microk8s kubectl get secret "$ALERTMANAGER_SECRET_NAME" -n "$NAMESPACE" -o jsonpath='{.data.password}' | base64 --decode)
-export ALERTMANAGER_EMAIL_SMARTHOST=$(${KUBECTL} microk8s kubectl get secret "$ALERTMANAGER_SECRET_NAME" -n "$NAMESPACE" -o jsonpath='{.data.url}' | base64 --decode)
+export ALERTMANAGER_EMAIL_TO=$(${KUBECTL} get secret "$ALERTMANAGER_SECRET_NAME" -n "$NAMESPACE" -o jsonpath='{.data.username}' | base64 --decode)
+export ALERTMANAGER_PASSWORD=$(${KUBECTL} get secret "$ALERTMANAGER_SECRET_NAME" -n "$NAMESPACE" -o jsonpath='{.data.password}' | base64 --decode)
+export ALERTMANAGER_EMAIL_SMARTHOST=$(${KUBECTL} get secret "$ALERTMANAGER_SECRET_NAME" -n "$NAMESPACE" -o jsonpath='{.data.url}' | base64 --decode)
+export ALERTMANAGER_EMAIL_FROM=$(${KUBECTL} get secret "$ALERTMANAGER_SECRET_NAME" -n "$NAMESPACE" -o jsonpath='{.data.email_from}' | base64 --decode)
 
 export ALERTMANAGER_EMAIL_AUTHUSERNAME=${ALERTMANAGER_EMAIL_TO}
-export ALERTMANAGER_EMAIL_FROM="prometheus@slainte.at"
 
 # Load Config Data
 # Install observability Definitions
@@ -130,14 +130,13 @@ for f in "${yamls[@]}"; do
 done
 
 echo "Configuring Alertmanager ..."
+#shopt -o -s xtrace #—Displays each command before it is executed.
 
-AM_NAME=$("${K[@]}" get alertmanager \
-  -n "${NAMESPACE}" \
-  -o jsonpath='{.items[0].metadata.name}')
+AM_NAME=$(${KUBECTL} get -n "${NAMESPACE}" alertmanager  -o jsonpath='{.items[0].metadata.name}')
 
 test -n "${AM_NAME}"
 
-"${K[@]}" patch alertmanager \
+${KUBECTL} patch alertmanager \
   "${AM_NAME}" \
   -n "${NAMESPACE}" \
   --type merge \
@@ -150,7 +149,5 @@ test -n "${AM_NAME}"
   }'
 
 echo "Alerting configuration deployed."
-
-
 
 exit

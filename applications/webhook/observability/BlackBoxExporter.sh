@@ -5,9 +5,6 @@
 # It is not necessarily part of the MicroK8s Observability add-on and may need to be installed separately.
 #
 ############################################################################################
-#shopt -o -s errexit    #—Terminates  the shell script  if a command returns an error code.
-#shopt -o -s xtrace #—Displays each command before it is executed.
-#shopt -o -s nounset #-No Variables without definition
 set -euo pipefail
 
 trap 'rc=$?; if [ $rc -ne 0 ]; then echo "Script failed with exit $rc" >&2; fi; exit $rc' EXIT
@@ -18,16 +15,13 @@ KUBECTL="sudo microk8s kubectl"
 HELM="sudo microk8s helm"
 
 export NAMESPACE="${NAMESPACE:-observability}"
+CHART_VERSION="${CHART_VERSION:-12.2.0}"
 
-${HELM} repo add prometheus-community  https://prometheus-community.github.io/helm-charts
-${HELM} repo update
-
-echo "Uninstalling any existing BlackBoxExporter..."
-${HELM}  uninstall blackbox-exporter --namespace "$NAMESPACE" --ignore-not-found=true
-
-echo "Installing BlakboxExporter Helm chart..."
-${HELM} upgrade  blackbox-exporter prometheus-community/prometheus-blackbox-exporter \
+echo "Installing or upgrading BlackboxExporter Helm chart (${CHART_VERSION})..."
+${HELM} upgrade --install blackbox-exporter oci://ghcr.io/prometheus-community/charts/prometheus-blackbox-exporter \
     --namespace "$NAMESPACE" \
-    --wait 
-  
-exit
+    --create-namespace \
+    --version "$CHART_VERSION" \
+    --wait
+
+exit 0

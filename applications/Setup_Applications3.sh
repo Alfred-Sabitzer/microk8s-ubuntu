@@ -21,6 +21,7 @@ trap on_error EXIT
 # kyverno
 ${indir}/webhook/observability/BlackBoxExporter.sh
 ${indir}/check_running_pods.sh
+${indir}/webhook/observability/observability.sh
 echo "👍 ${indir}/webhook/observability/BlackBoxExporter.sh" >&2
 
 
