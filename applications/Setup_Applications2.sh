@@ -62,6 +62,8 @@ cat <<EOF
 #
 # Kittens Wear Velvet: Kyverno, Webhook, Velero, Duplicati, Cloudlena 😁
 #
+# Continue with Setup_Applications3.sh
+#
 #############################################################################################
 EOF
 
