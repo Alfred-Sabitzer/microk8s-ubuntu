@@ -117,7 +117,7 @@ export ALERTMANAGER_EMAIL_FROM="prometheus@slainte.at"
 echo " "
 echo "========== create alertmanager config =========="
 echo " "
-mapfile -t yamls < <(find "$SCRIPT_DIR/../alerts" -maxdepth 1 -type f \( -iname "*.yaml" -o -iname "*.yml" \) | sort)
+mapfile -t yamls < <(find "$SCRIPT_DIR/alerts" -maxdepth 1 -type f \( -iname "*.yaml" -o -iname "*.yml" \) | sort)
 echo "Found ${#yamls[@]} YAML file(s)."
 echo ""
 echo "========== apply Alertmanager Resources =========="
