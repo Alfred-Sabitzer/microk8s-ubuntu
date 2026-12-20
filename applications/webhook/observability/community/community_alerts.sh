@@ -1,7 +1,7 @@
 #!/bin/bash
 ############################################################################################
 #
-# Install Community Alerts - see https://samber.github.io/awesome-prometheus-alerts/
+# grab community alerts - see https://samber.github.io/awesome-prometheus-alerts/
 #
 ############################################################################################
 #shopt -o -s errexit    #—Terminates  the shell script  if a command returns an error code.
@@ -34,7 +34,7 @@ do_apply () {
   wget -qO "${tmp_file}" "${url}"
 
   # YAML inklusive 'spec:' und 2 Leerzeichen Einrückung für 'groups:' anwenden
-  cat << EOF | ${KUBECTL_CMD} apply -f -
+  cat << EOF > ${pname}.yaml
 ---
 apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule
@@ -57,4 +57,4 @@ for entry in "${RULES[@]}"; do
   do_apply "${PNAME}" "${BASE_URL}/${RULE_PATH}"
 done
 
-echo "Community-alerts added."
+echo "Community-alerts downloade."

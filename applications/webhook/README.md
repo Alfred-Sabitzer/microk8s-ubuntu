@@ -15,9 +15,8 @@ endpoints.
 - `/webhook/test` provides a test notification endpoint.
 
 The service reads its runtime configuration from `CONFIG_FILE`, or
-`./secrets/config.json` when the variable is unset. The configuration includes
-SMTP credentials, Nextcloud credentials, and PGP key paths. Keep secrets out of
-source control and mount them through the Secrets Store CSI configuration.
+`./secrets/config.json` when the variable is unset. Keep secrets out of source
+control and mount them through the Secrets Store CSI configuration.
 
 ## Files
 
@@ -32,14 +31,14 @@ source control and mount them through the Secrets Store CSI configuration.
   store.
 - `30-harbor-*.yaml` create Harbor credential secrets.
 - `40-kyverno-rbac.yaml` grants Kyverno access to Harbor secrets.
-- `helm/`, `alerts/`, `observability/`, `secrets/`, and `test/` contain
+- `helm/`, `observability/`, `secrets/`, and `test/` contain
   deployment, monitoring, secret, and test support files.
 
 ## Build and run locally
 
 ```bash
 go mod download
-go build -o webhook webhook.go
+go build -o webhook .
 CONFIG_FILE=./secrets/config.json ./webhook
 ```
 
@@ -54,9 +53,12 @@ Apply the namespace and secret infrastructure:
 ./webhook.sh
 ```
 
-Then deploy the Helm chart:
+Deploy the Helm chart with the chart's environment file:
 
 ```bash
 cd helm
 ./helm_deploy.sh install webhook.env
 ```
+
+See the README in each support directory for its specific inputs and
+requirements.
