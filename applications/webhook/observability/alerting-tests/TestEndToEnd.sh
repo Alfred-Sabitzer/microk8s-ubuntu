@@ -2,6 +2,7 @@
 source "$(dirname "$0")/Common.sh"
 require_send
 NAME="alerting-test-$RUN_ID"
+NS="observability"
 cleanup() { "${K[@]}" delete prometheusrule "$NAME" -n "$NS" --ignore-not-found >/dev/null; }
 trap cleanup EXIT
 cat <<YAML | "${K[@]}" apply -f -

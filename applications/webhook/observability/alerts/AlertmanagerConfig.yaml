@@ -44,6 +44,18 @@ spec:
             value: critical
 
         repeatInterval: 15m
+        continue: true
+
+
+      # Critical alerts
+      - receiver: nextcloud
+
+        matchers:
+          - name: severity
+            matchType: "="
+            value: critical
+
+        repeatInterval: 15m
 
       # High severity alerts
       - receiver: webhook
@@ -84,26 +96,29 @@ spec:
           sendResolved: true
           maxAlerts: 0
 
+    - name: nextcloud
+
+      webhookConfigs:
+        - url: "http://webhook-webhook.webhook.svc.cluster.local:8080/webhook/nextcloud"
+          sendResolved: true
+          maxAlerts: 0
+
     - name: webhook-failure-email
 
       emailConfigs:
-        - to: "${ALERTMANAGER_EMAIL_TO}"
-          from: "${ALERTMANAGER_EMAIL_FROM}"
-
-          smarthost: "${ALERTMANAGER_EMAIL_SMARTHOST}"
-
-          authUsername: "${ALERTMANAGER_EMAIL_AUTHUSERNAME}"
-
+        - authIdentity: '${ALERTMANAGER_EMAIL_FROM}' # <-- Zwingend erforderlich für SMTP PLAIN!
           authPassword:
-            name: alertmanager-smtp
             key: password
-
+            name: alertmanager-smtp
+          authUsername: "${ALERTMANAGER_EMAIL_AUTHUSERNAME}"
+          from: "${ALERTMANAGER_EMAIL_FROM}"
+          headers:
+          - key: Subject
+            value: '[CRITICAL] Webhook failure - {{ .Status | toUpper }}'
           requireTLS: true
           sendResolved: true
-
-          headers:
-            - key: Subject
-              value: '[CRITICAL] Webhook failure - {{ .Status | toUpper }}'
+          smarthost: "${ALERTMANAGER_EMAIL_SMARTHOST}"
+          to: "${ALERTMANAGER_EMAIL_TO}"
 ---
 # Die SMTP-Konfiguration wird hier direkt beim Receiver hinterlegt, da die globale native SMTP-Konfiguration nicht eins zu eins Bestandteil von AlertmanagerConfig.spec ist.
 # Auch global.resolve_timeout wird nicht direkt übernommen. Der Alertmanager-Standardwert beträgt bereits fünf Minuten.
