@@ -29,7 +29,7 @@ cat <<EOF
 #
 # applications are installed
 #
-# Now we have a Webhook and BlackBoxExporter and alertmanager/prometheus configs 😁
+# Now we have a postgres operator 😁
 #
 # Continue with Setup_Postgres.sh
 #

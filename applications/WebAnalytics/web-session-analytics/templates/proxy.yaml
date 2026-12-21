@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-proxy
+data:
+  trusted-proxies.conf: |
+    {{- if .Values.trustedProxyCIDRs }}
+    real_ip_header X-Forwarded-For;
+    real_ip_recursive on;
+    {{- range .Values.trustedProxyCIDRs }}
+    set_real_ip_from {{ . }};
+    {{- end }}
+    {{- end }}

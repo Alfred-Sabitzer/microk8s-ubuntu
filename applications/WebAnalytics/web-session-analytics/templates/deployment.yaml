@@ -1,0 +1,70 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}
+spec:
+  replicas: {{ .Values.replicas }}
+  selector:
+    matchLabels: {app: {{ .Release.Name }}}
+  template:
+    metadata:
+      labels: {app: {{ .Release.Name }}}
+    spec:
+      automountServiceAccountToken: false
+      containers:
+      - name: web
+        image: {{ .Values.image | quote }}
+        ports:
+        - {name: http, containerPort: 8080}
+        - {name: management, containerPort: 8081}
+        envFrom:
+        - secretRef:
+            name: {{ .Values.existingSecret }}
+        env:
+        {{- if .Values.cnpg.enabled }}
+        - {name: POSTGRES_HOST, value: {{ printf "%s-pg-rw" .Release.Name | quote }}}
+        - name: POSTGRES_USER
+          valueFrom:
+            secretKeyRef: {name: {{ .Release.Name }}-pg-app, key: username}
+        - name: POSTGRES_PASSWORD
+          valueFrom:
+            secretKeyRef: {name: {{ .Release.Name }}-pg-app, key: password}
+        - {name: POSTGRES_DATABASE, value: {{ .Values.cnpg.database | quote }}}
+        - {name: POSTGRES_SSLMODE, value: require}
+        {{- else }}
+        - {name: POSTGRES_HOST, value: {{ .Values.postgresHost | quote }}}
+        {{- end }}
+        - {name: REDIS_HOST, value: {{ .Values.redisHost | quote }}}
+        - name: POD_NAME
+          valueFrom: {fieldRef: {fieldPath: metadata.name}}
+        - name: POD_NAMESPACE
+          valueFrom: {fieldRef: {fieldPath: metadata.namespace}}
+        - name: NODE_NAME
+          valueFrom: {fieldRef: {fieldPath: spec.nodeName}}
+        startupProbe:
+          httpGet: {path: /readyz, port: management}
+          periodSeconds: 5
+          failureThreshold: 30
+        readinessProbe:
+          httpGet: {path: /readyz, port: management}
+          timeoutSeconds: 5
+        livenessProbe:
+          httpGet: {path: /healthz, port: management}
+        resources:
+          requests: {cpu: 100m, memory: 256Mi}
+          limits: {cpu: '1', memory: 512Mi}
+        securityContext:
+          allowPrivilegeEscalation: false
+          seccompProfile: {type: RuntimeDefault}
+        volumeMounts:
+        - {name: proxy, mountPath: /etc/nginx/trusted-proxies.conf, subPath: trusted-proxies.conf, readOnly: true}
+        {{- if .Values.geoipConfig }}
+        - {name: geoip, mountPath: /geoip, readOnly: true}
+        {{- end }}
+      volumes:
+      - name: proxy
+        configMap: {name: {{ .Release.Name }}-proxy}
+      {{- if .Values.geoipConfig }}
+      - name: geoip
+        persistentVolumeClaim: {claimName: {{ .Values.geoipConfig }}}
+      {{- end }}

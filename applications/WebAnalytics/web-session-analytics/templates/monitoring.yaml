@@ -1,0 +1,34 @@
+{{- if .Values.monitoring.enabled }}
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: {{ .Release.Name }}
+  labels: {release: {{ .Values.monitoring.release | quote }}}
+spec:
+  selector:
+    matchLabels: {app: {{ .Release.Name }}, component: monitoring}
+  endpoints:
+  - {port: management, path: /metrics, interval: 15s, scrapeTimeout: 10s}
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: {{ .Release.Name }}
+  labels: {release: {{ .Values.monitoring.release | quote }}}
+spec:
+  groups:
+  - name: {{ .Release.Name }}.web
+    rules:
+    - alert: WebExporterDown
+      expr: up{service="{{ .Release.Name }}-monitoring"} == 0
+      for: 2m
+      labels: {severity: high}
+    - alert: PhpFpmDown
+      expr: phpfpm_up{service="{{ .Release.Name }}-monitoring"} == 0
+      for: 1m
+      labels: {severity: critical}
+    - alert: PhpFpmQueueHigh
+      expr: phpfpm_listen_queue{service="{{ .Release.Name }}-monitoring"} > 5
+      for: 2m
+      labels: {severity: high}
+{{- end }}

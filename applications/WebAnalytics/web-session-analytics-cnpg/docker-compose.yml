@@ -1,0 +1,21 @@
+services:
+  web:
+    build: .
+    ports: ['8080:8080','127.0.0.1:8081:8081']
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      ANALYTICS_PASSWORD: ${ANALYTICS_PASSWORD:?set ANALYTICS_PASSWORD}
+      COOKIE_SECURE: 'false'
+    volumes: ['./geoip:/geoip:ro']
+    depends_on: [postgres, redis]
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: analytics
+      POSTGRES_USER: analytics
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    volumes: ['pgdata:/var/lib/postgresql/data','./app/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro']
+  redis:
+    image: redis:7-alpine
+volumes:
+  pgdata:
