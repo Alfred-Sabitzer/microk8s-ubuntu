@@ -1,23 +1,23 @@
 apiVersion: v1
 kind: ServiceAccount
 metadata:
-  name: cpng-system-sa
-  namespace: cpng-system
+  name: cnpg-system-sa
+  namespace: cnpg-system
   labels:
     app.kubernetes.io/managed-by: keepass-to-eso-openbao-py
   annotations:
-    openbao.mount: cpng-system
+    openbao.mount: cnpg-system
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:
-  name: cpng-system-writer
-  namespace: cpng-system
+  name: cnpg-system-writer
+  namespace: cnpg-system
   labels:
     security: cis
     app.kubernetes.io/managed-by: keepass-to-eso-openbao-py
   annotations:
-    openbao.mount: cpng-system
+    openbao.mount: cnpg-system
 rules:
   - apiGroups:
       - ''
@@ -62,30 +62,30 @@ rules:
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
 metadata:
-  name: cpng-system-swb
-  namespace: cpng-system
+  name: cnpg-system-swb
+  namespace: cnpg-system
   labels:
     app.kubernetes.io/managed-by: keepass-to-eso-openbao-py
   annotations:
-    openbao.mount: cpng-system
+    openbao.mount: cnpg-system
 roleRef:
   kind: Role
-  name: cpng-system-writer
+  name: cnpg-system-writer
   apiGroup: rbac.authorization.k8s.io
 subjects:
   - kind: ServiceAccount
-    name: cpng-system-sa
-    namespace: cpng-system
+    name: cnpg-system-sa
+    namespace: cnpg-system
 ---
 apiVersion: external-secrets.io/v1
 kind: SecretStore
 metadata:
-  name: cpng-system-eso
-  namespace: cpng-system
+  name: cnpg-system-eso
+  namespace: cnpg-system
   labels:
     app.kubernetes.io/managed-by: keepass-to-eso-openbao-py
   annotations:
-    openbao.mount: cpng-system
+    openbao.mount: cnpg-system
     external-secrets.io/ignore-maintenance-checks: 'true'
 spec:
   provider:
@@ -96,6 +96,6 @@ spec:
       auth:
         kubernetes:
           mountPath: kubernetes
-          role: cpng-system-role
+          role: cnpg-system-role
           serviceAccountRef:
-            name: cpng-system-sa
+            name: cnpg-system-sa

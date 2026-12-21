@@ -9,6 +9,7 @@ set -euo pipefail
 trap 'rc=$?; if [ $rc -ne 0 ]; then echo "Script failed with exit $rc" >&2; fi; exit $rc' EXIT
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+export NAMESPACE="${CNPG_SYSTEM_NAMESPACE:-cnpg-system}"
 
 on_error() {
   local rc=$?
@@ -41,7 +42,6 @@ retry() {
     done
 }
 
-
 require_command() {
   command -v "$1" >/dev/null 2>&1 || die "Required command not found: $1"
 }
@@ -52,7 +52,6 @@ require_command microk8s
 
 KUBECTL_CMD="sudo microk8s kubectl"
 HELM="sudo microk8s helm3"
-export NAMESPACE="${TEST_NAMESPACE:-cpng-system}"
 
 WAIT_SECONDS="${WAIT_SECONDS:-180}"
 RETRY_ATTEMPTS="${RETRY_ATTEMPTS:-5}"
@@ -82,20 +81,19 @@ echo ""
 echo "Uninstall cloudnative-pg ..."
 echo ""
 
-${HELM} uninstall plugin-barman-cloud --ignore-not-found --namespace cnpg-system
-${HELM} uninstall cpng --ignore-not-found --namespace cnpg-system
+${HELM} uninstall plugin-barman-cloud --ignore-not-found --namespace ${NAMESPACE}
+${HELM} uninstall cnpg --ignore-not-found --namespace ${NAMESPACE}
 
 echo ""
 echo "Finding YAML files in $SCRIPT_DIR..."
-mapfile -t yamls < <(find "$SCRIPT_DIR" -maxdepth 1 -type f \( -iname "*.yaml" -o -iname "*.yml" \) | sort -r)
-
+mapfile -t yamls < <(find "$SCRIPT_DIR" -maxdepth 1 -type f \( -iname "*.yaml" -o -iname "*.yml" \) | sort)
 echo "Found ${#yamls[@]} YAML file(s)."
 echo ""
-echo "========== delete YAML resources =========="
+echo "========== apply YAML resources =========="
 for f in "${yamls[@]}"; do
   echo ""
-  echo "Deleting: $f"
-  delete_yaml_resources "$f"
+  echo "Applying: $f"
+  apply_yaml_resources "$f"
 done
 
 echo ""
@@ -108,7 +106,7 @@ echo ""
 echo "Install cloudnative-pg ..."
 echo ""
 ${HELM} upgrade --install cnpg cnpg/cloudnative-pg \
-  --namespace cnpg-system \
+  --namespace ${NAMESPACE} \
   --create-namespace \
   --set config.clusterWide=true
   
@@ -116,24 +114,14 @@ echo ""
 echo "Install barman-cloud ..."
 echo ""
 ${HELM} upgrade --install plugin-barman-cloud \
-  --namespace cnpg-system \
+  --namespace ${NAMESPACE} \
   cnpg/plugin-barman-cloud
-
-mapfile -t yamls < <(find "$SCRIPT_DIR" -maxdepth 1 -type f \( -iname "*.yaml" -o -iname "*.yml" \) | sort)
-echo "Found ${#yamls[@]} YAML file(s)."
-echo ""
-echo "========== apply YAML resources =========="
-for f in "${yamls[@]}"; do
-  echo ""
-  echo "Applying: $f"
-  apply_yaml_resources "$f"
-done
 
 echo ""
 echo "Check Installation ..."
 echo ""
-${KUBECTL_CMD} -n cnpg-system get deploy
-${KUBECTL_CMD} -n cnpg-system rollout status deploy/plugin-barman-cloud
+${KUBECTL_CMD} -n ${NAMESPACE} get deploy
+${KUBECTL_CMD} -n ${NAMESPACE} rollout status deploy/plugin-barman-cloud
 
 echo ""
 echo "👍 cloudnative-pg is now ready to use via 'helm' command."

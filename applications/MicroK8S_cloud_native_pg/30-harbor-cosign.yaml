@@ -2,15 +2,15 @@ apiVersion: external-secrets.io/v1
 kind: ExternalSecret
 metadata:
   name: harbor-cosign
-  namespace: cpng-system
+  namespace: cnpg-system
   labels:
     app.kubernetes.io/managed-by: keepass-to-eso-openbao-py
   annotations:
-    keepassxc.folderPath: root-cpng-system
+    keepassxc.folderPath: root-cnpg-system
     keepassxc.database: home-alfred-kdbx-kdbx-k8stest-kdbx
 spec:
   secretStoreRef:
-    name: cpng-system-eso
+    name: cnpg-system-eso
     kind: SecretStore
   refreshInterval: 24h
   refreshPolicy: Periodic
@@ -28,36 +28,36 @@ spec:
   data:
     - secretKey: username
       remoteRef:
-        key: cpng-system/harbor-cosign
+        key: cnpg-system/harbor-cosign
         property: username
         decodingStrategy: None
     - secretKey: password
       remoteRef:
-        key: cpng-system/harbor-cosign
+        key: cnpg-system/harbor-cosign
         property: password
         decodingStrategy: None
     - secretKey: url
       remoteRef:
-        key: cpng-system/harbor-cosign
+        key: cnpg-system/harbor-cosign
         property: url
         decodingStrategy: None
     - secretKey: notes
       remoteRef:
-        key: cpng-system/harbor-cosign
+        key: cnpg-system/harbor-cosign
         property: notes
         decodingStrategy: None
     - secretKey: cosign.key
       remoteRef:
-        key: cpng-system/harbor-cosign
+        key: cnpg-system/harbor-cosign
         property: cosign.key
         decodingStrategy: None
     - secretKey: cosign.password
       remoteRef:
-        key: cpng-system/harbor-cosign
+        key: cnpg-system/harbor-cosign
         property: cosign.password
         decodingStrategy: None
     - secretKey: cosign.pub
       remoteRef:
-        key: cpng-system/harbor-cosign
+        key: cnpg-system/harbor-cosign
         property: cosign.pub
         decodingStrategy: None

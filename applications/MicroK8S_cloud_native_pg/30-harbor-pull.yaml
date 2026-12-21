@@ -2,15 +2,15 @@ apiVersion: external-secrets.io/v1
 kind: ExternalSecret
 metadata:
   name: harbor-pull
-  namespace: cpng-system
+  namespace: cnpg-system
   labels:
     app.kubernetes.io/managed-by: keepass-to-eso-openbao-py
   annotations:
-    keepassxc.folderPath: root-cpng-system
+    keepassxc.folderPath: root-cnpg-system
     keepassxc.database: home-alfred-kdbx-kdbx-k8stest-kdbx
 spec:
   secretStoreRef:
-    name: cpng-system-eso
+    name: cnpg-system-eso
     kind: SecretStore
   refreshInterval: 24h
   refreshPolicy: Periodic
@@ -28,6 +28,6 @@ spec:
   data:
     - secretKey: .dockerconfigjson
       remoteRef:
-        key: cpng-system/harbor-pull
+        key: cnpg-system/harbor-pull
         property: .dockerconfigjson
         decodingStrategy: None
