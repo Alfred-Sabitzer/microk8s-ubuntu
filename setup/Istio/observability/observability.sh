@@ -102,9 +102,36 @@ sudo microk8s enable observability --kube-prometheus-stack-values=/tmp/kube-prom
     --kube-prometheus-stack-version="81.2.2" \
     --tempo-version="1.24.3" \
     --loki-stack-version="2.10.3" \
+    --set kubeProxy.enabled=false \
   || { echo "Failed to enable observability addon"; exit 1; }
 
 # wait for pods to be ready
 $KUBECTL -n ${NAMESPACE} wait --for=condition=Ready pod -l app.kubernetes.io/name=grafana --timeout=${WAIT_SECONDS}s || echo "Warning: grafana pods not ready yet"
 $KUBECTL -n ${NAMESPACE} wait --for=condition=Ready pod -l app.kubernetes.io/name=kube-prometheus-stack --timeout=${WAIT_SECONDS}s || echo "Warning: prometheus pods not ready yet"
 ###
+
+$KUBECTL delete -n observability servicemonitors.monitoring.coreos.com kube-prom-stack-kube-prome-kube-proxy 
+$KUBECTL delete prometheusrules.monitoring.coreos.com -n observability kube-prom-stack-kube-prome-kubernetes-system-kube-proxy
+exit
+
+# Beim MicroK8s Observability-Addon wird das interne Helm-Release kube-prom-stack im Namespace observability verwaltet.
+# Interessantes Detail aus dem MicroK8s Addon-Skript: Das Addon setzt bei der Aktivierung bereits metrics-bind-address=0.0.0.0:10249 für kube-proxy auf dem Host, vergisst aber im Helm-Aufruf die Node-IPs für kubeProxy.endpoints zu übergeben (was es für kubeControllerManager und kubeScheduler hingegen tut).
+# Du kannst das direkt über microk8s helm3 korrigieren – wähle je nach Wunsch eine der beiden Varianten:
+
+# Variante A: Sauber deaktivieren (Empfohlen)
+
+# Wenn du keine kube-proxy-Metriken brauchst, schalte das Target per Helm-Upgrade dauerhaft ab (im Gegensatz zum manuellen Löschen bleibt das auch nach Updates erhalte
+
+sudo microk8s helm3 upgrade kube-prom-stack kube-prometheus-stack \
+  --repo https://prometheus-community.github.io/helm-charts \
+  --namespace observability \
+  --reuse-values \
+  --set kubeProxy.enabled=false
+
+ansible@k8stest:~$ k delete -n observability servicemonitors.monitoring.coreos.com kube-prom-stack-kube-prome-kube-proxy 
+servicemonitor.monitoring.coreos.com "kube-prom-stack-kube-prome-kube-proxy" deleted from observability namespace
+
+ansible@k8stest:~$ k delete prometheusrules.monitoring.coreos.com -n observability kube-prom-stack-kube-prome-kubernetes-system-kube-proxy
+prometheusrule.monitoring.coreos.com "kube-prom-stack-kube-prome-kubernetes-system-kube-proxy" deleted from observability namespace
+ansible@k8stest:~$ 
+
