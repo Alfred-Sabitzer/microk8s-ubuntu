@@ -52,7 +52,7 @@ spec:
           "cert-manager",
           "container-object-storage-interface",
           "cloudlena",
-          "cpng-system",
+          "cnpg-system",
           "duplicati",
           "external-secrets",
           "harbor",
