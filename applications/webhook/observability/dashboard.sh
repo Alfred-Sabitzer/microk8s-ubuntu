@@ -6,6 +6,7 @@
 ############################################################################################
 set -euo pipefail
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 KUBECTL="sudo microk8s kubectl"
 NAMESPACE="observability"
 WAIT_SECONDS="${WAIT_SECONDS:-180}"
@@ -31,7 +32,7 @@ sed  \
 -e 's/\${DS_PROMETHEUS-LAB}/Prometheus/g' \
 -e 's/-- Grafana --/Prometheus/g' \
 -e 's/\$Datasource/Prometheus/g' \
-"${name}.json" > "${TMPDIR}/${name}.json"
+"${SCRIPT_DIR}/${name}.json" > "${TMPDIR}/${name}.json"
 
 echo "Creating ConfigMaps…"
 

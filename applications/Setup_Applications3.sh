@@ -23,7 +23,7 @@ ${indir}/webhook/observability/observability.sh                         # Confiu
 ${indir}/webhook/observability/BlackBoxExporter.sh                      # Install Blackbox Exporter
 ${indir}/check_running_pods.sh
 ${indir}/webhook/helm/helm_deploy.sh install webhook.env                # Install Webhook
-${indir}/webhook/observability/community_loads.sh                       # load community alerts
+${indir}/webhook/observability/community_load.sh                        # load community alerts
 ${indir}/webhook/observability/dashboard.sh                             # Load Webhook Dashboard for Grafana
 echo "👍 Webhook Installed and Configured" >&2
 
