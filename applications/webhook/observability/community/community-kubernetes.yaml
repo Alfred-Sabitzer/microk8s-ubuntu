@@ -394,16 +394,26 @@ spec:
           summary: Kubernetes DaemonSet misscheduled (instance {{ $labels.instance }})
           description: "Some Pods of DaemonSet {{ $labels.namespace }}/{{ $labels.daemonset }} are running where they are not supposed to run\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}"
   
-      # 1s threshold is a rough default; acceptable latency depends on your cluster size and API request volume — adjust based on your baseline.
+      # # 1s threshold is a rough default; acceptable latency depends on your cluster size and API request volume — adjust based on your baseline.
+      # - alert: KubernetesApiServerLatency
+      #   expr: 'histogram_quantile(0.99, sum(rate(apiserver_request_duration_seconds_bucket{verb!~"(?:CONNECT|WATCHLIST|WATCH|PROXY)"} [10m])) WITHOUT (subresource)) > 1'
+      #   for: 2m
+      #   labels:
+      #     severity: warning
+      #   annotations:
+      #     summary: Kubernetes API server latency (instance {{ $labels.instance }})
+      #     description: "Kubernetes API server has a 99th percentile latency of {{ $value }} seconds for {{ $labels.verb }} {{ $labels.resource }}.\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}"
+
+      # Trigger only if P99 latency stays above 3 seconds for 5 minutes.
       - alert: KubernetesApiServerLatency
-        expr: 'histogram_quantile(0.99, sum(rate(apiserver_request_duration_seconds_bucket{verb!~"(?:CONNECT|WATCHLIST|WATCH|PROXY)"} [10m])) WITHOUT (subresource)) > 1'
-        for: 2m
+        expr: 'histogram_quantile(0.99, sum(rate(apiserver_request_duration_seconds_bucket{verb!~"(?:CONNECT|WATCHLIST|WATCH|PROXY)"} [10m])) WITHOUT (subresource)) > 3'
+        for: 5m
         labels:
           severity: warning
         annotations:
           summary: Kubernetes API server latency (instance {{ $labels.instance }})
           description: "Kubernetes API server has a 99th percentile latency of {{ $value }} seconds for {{ $labels.verb }} {{ $labels.resource }}.\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}"
-  
+
       - alert: KubernetesContainerWaiting
         expr: 'kube_pod_container_status_waiting_reason{reason!="CrashLoopBackOff"} > 0'
         for: 1h

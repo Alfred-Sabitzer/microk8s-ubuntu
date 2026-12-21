@@ -122,4 +122,9 @@ $kubectl_cmd -n observability get pods,svc,ingress -o wide || true
 rm -f "${TMP_PROM:-}" "${TMP_PROM_GZ:-}" 2>/dev/null || true
 
 echo "Observability has been enabled (user/pass: admin/prom-operator) - Change password on first login."
+
+echo "Enable Metric-Server."
+sudo microk8s enable metrics-server
+
+
 echo "Done."
