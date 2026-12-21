@@ -404,10 +404,10 @@ spec:
       #     summary: Kubernetes API server latency (instance {{ $labels.instance }})
       #     description: "Kubernetes API server has a 99th percentile latency of {{ $value }} seconds for {{ $labels.verb }} {{ $labels.resource }}.\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}"
 
-      # Trigger only if P99 latency stays above 3 seconds for 5 minutes.
+      # Trigger only if P99 latency stays above 5 seconds for 10 minutes.
       - alert: KubernetesApiServerLatency
-        expr: 'histogram_quantile(0.99, sum(rate(apiserver_request_duration_seconds_bucket{verb!~"(?:CONNECT|WATCHLIST|WATCH|PROXY)"} [10m])) WITHOUT (subresource)) > 3'
-        for: 5m
+        expr: 'histogram_quantile(0.99, sum(rate(apiserver_request_duration_seconds_bucket{verb!~"(?:CONNECT|WATCHLIST|WATCH|PROXY)"} [10m])) WITHOUT (subresource)) > 5'
+        for: 10m
         labels:
           severity: warning
         annotations:
