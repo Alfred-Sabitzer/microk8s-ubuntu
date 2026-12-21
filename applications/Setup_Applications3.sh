@@ -30,8 +30,8 @@ echo "👍 Webhook Installed and Configured" >&2
 
 # Test
 ${indir}/test/test.sh                                                   # Configure Namespace
-${indir}/webhook/helm-busybox/helm_deploy.sh install helm-busybox.env   # Install busybox
-${indir}/webhook/helm-dummy/helm_deploy.sh install helm-dummy.env       # Install dummy
+${indir}/test/helm-busybox/helm_deploy.sh install helm-busybox.env      # Install busybox
+${indir}/test/helm-dummy/helm_deploy.sh install dummy.env               # Install dummy
 ${indir}/check_running_pods.sh
 echo "👍 ${indir}/test/test.sh" >&2
 
@@ -42,9 +42,9 @@ cat <<EOF
 #
 # applications are installed
 #
-# Now we have BlackBoxExporter and alertmanager/prometheus configs 😁
+# Now we have a Webhook and BlackBoxExporter and alertmanager/prometheus configs 😁
 #
-# Continue with Setup_Applications3.sh
+# Continue with Setup_Postgres.sh
 #
 #############################################################################################
 EOF
