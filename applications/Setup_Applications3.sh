@@ -19,9 +19,11 @@ on_error() {
 trap on_error EXIT
 
 # kyverno
-${indir}/webhook/observability/BlackBoxExporter.sh
+${indir}/webhook/observability/BlackBoxExporter.sh                      # Install Blackbox Exporter
 ${indir}/check_running_pods.sh
-${indir}/webhook/observability/observability.sh
+${indir}/webhook/observability/observability.sh                         # Confiure Alert-Manager
+${indir}/webhook/observability/community_loads.sh                       # load community alerts
+${indir}/webhook/observability/dashboard.sh                             # Load Webhook Dashboard for Grafana
 echo "👍 ${indir}/webhook/observability/BlackBoxExporter.sh" >&2
 
 
