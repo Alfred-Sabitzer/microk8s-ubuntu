@@ -19,13 +19,22 @@ on_error() {
 trap on_error EXIT
 
 # WebHook
-${indir}/webhook/observability/observability.sh                         # Confiure Alert-Manager
+${indir}/webhook/observability/observability.sh                         # Configure Alert-Manager
 ${indir}/webhook/observability/BlackBoxExporter.sh                      # Install Blackbox Exporter
 ${indir}/check_running_pods.sh
 ${indir}/webhook/helm/helm_deploy.sh install webhook.env                # Install Webhook
 ${indir}/webhook/observability/community_load.sh                        # load community alerts
 ${indir}/webhook/observability/dashboard.sh                             # Load Webhook Dashboard for Grafana
 echo "👍 Webhook Installed and Configured" >&2
+
+
+# Test
+${indir}/test/test.sh                                                   # Configure Namespace
+${indir}/webhook/helm-busybox/helm_deploy.sh install helm-busybox.env   # Install busybox
+${indir}/webhook/helm-dummy/helm_deploy.sh install helm-dummy.env       # Install dummy
+${indir}/check_running_pods.sh
+echo "👍 ${indir}/test/test.sh" >&2
+
 
 
 cat <<EOF
