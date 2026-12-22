@@ -133,8 +133,9 @@ metadata:
   name: default
 spec:
   mtls:
-    mode: STRICT
+    mode: PERMISSIVE
 EOF
+#    mode: STRICT
 
 log "Istio control plane is installed."
 log "You can now deploy workloads with Ambient sidecar support."

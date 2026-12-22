@@ -85,7 +85,7 @@ fi
 
 echo "Uninstalling any existing Velero release..."
 $HELM uninstall velero --namespace "$NAMESPACE" --ignore-not-found=true
-$HELM uninstall otwld --namespace "$NAMESPACE" --ignore-not-found=true
+$HELM uninstall velero-ui --namespace "$VELERO_UI_NAMESPACE" --ignore-not-found=true
 
 echo "Found ${#yamls[@]} YAML file(s)."
 echo ""
@@ -247,14 +247,14 @@ env:
         key: password
 EOF
 
-$HELM install velero-ui otwld/velero-ui \
+$HELM upgrade --install velero-ui otwld/velero-ui \
     --namespace "$VELERO_UI_NAMESPACE" \
     --create-namespace \
     --wait \
     --set configuration.general.secretPassPhrase.useSecret=true \
     --set configuration.general.secretPassPhrase.value="$(head -c 32 /dev/urandom | base64)" \
     --set configuration.general.secretPassPhrase.name="velero-ui-passphrase" \
-    --set autoscaling.enabled=true \
+    --set autoscaling.enabled=false \
     -f /tmp/velero-ui-values.yaml
 
 # Re-apply the YAML files to ensure everything is configured correctly.
