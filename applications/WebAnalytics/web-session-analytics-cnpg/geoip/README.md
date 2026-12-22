@@ -1,1 +1,0 @@
-Place licensed GeoLite2-City.mmdb and GeoLite2-ASN.mmdb here. Obtain them from https://dev.maxmind.com/geoip/geolite2-free-geolocation-data/ . Missing databases yield Unknown. No external lookup is performed.

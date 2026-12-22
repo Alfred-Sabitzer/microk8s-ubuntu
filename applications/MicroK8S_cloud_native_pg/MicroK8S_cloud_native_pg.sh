@@ -99,7 +99,7 @@ done
 echo ""
 echo "Add cloudnative-pg to repo ..."
 echo ""
-${HELM} repo add cnpg https://cloudnative-pg.github.io/charts
+${HELM} repo add cnpg https://cloudnative-pg.github.io/charts --force-update
 ${HELM} repo update
 
 echo ""
@@ -107,6 +107,7 @@ echo "Install cloudnative-pg ..."
 echo ""
 ${HELM} upgrade --install cnpg cnpg/cloudnative-pg \
   --namespace ${NAMESPACE} \
+  --wait \
   --create-namespace \
   --set config.clusterWide=true
   
@@ -115,11 +116,13 @@ echo "Install barman-cloud ..."
 echo ""
 ${HELM} upgrade --install plugin-barman-cloud \
   --namespace ${NAMESPACE} \
+  --wait \
   cnpg/plugin-barman-cloud
 
 echo ""
 echo "Check Installation ..."
 echo ""
+${KUBECTL_CMD} wait --for=condition=Established crd/clusters.postgresql.cnpg.io --timeout=120s
 ${KUBECTL_CMD} -n ${NAMESPACE} get deploy
 ${KUBECTL_CMD} -n ${NAMESPACE} rollout status deploy/plugin-barman-cloud
 
