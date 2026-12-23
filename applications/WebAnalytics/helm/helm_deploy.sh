@@ -63,7 +63,7 @@ main() {
         --set "image.postgres_DIGEST=${postgres_DIGEST}" \
         --set "cnpg.enabled=true" \
         --set "cnpg.instances=1" \
-        --set "cnpg.imageName=${postgres_HARBOR_LINK}/${postgres_PROJECT}/${postgres_IMAGE}@${postgres_DIGEST}" \
+        --set "cnpg.imageName=${postgres_HARBOR_LINK}/${postgres_PROJECT}/${postgres_IMAGE}:${postgres_TAG}@${postgres_DIGEST}" \
         --set "cnpg.storageClass=ceph-rbd" \
         --set "cnpg.database=${postgres_PROJECT}" \
         --set "cnpg.owner=${postgres_PROJECT}"
