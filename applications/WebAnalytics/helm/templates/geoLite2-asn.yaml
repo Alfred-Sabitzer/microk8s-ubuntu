@@ -7,7 +7,6 @@ metadata:
   labels:
     {{- include "app.labels" . | nindent 4 }}  
 binaryData:
-  GeoLite2-ASN.mmdb: |
-{{ .Files.Get "files/GeoLite2-ASN.mmdb" | indent 4 }}
+  geolite2-asn.mmdb: {{ .Files.Get "files/GeoLite2-ASN.mmdb" | b64enc }}
 immutable: true
 ---

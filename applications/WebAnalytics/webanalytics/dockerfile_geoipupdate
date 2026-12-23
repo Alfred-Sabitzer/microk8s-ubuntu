@@ -1,0 +1,7 @@
+# Always use harbor.test.slainte.at/dockerhub for public images, to avoid rate limits from dockerhub
+FROM harbor.test.slainte.at/dockerhub/ghcr.io/maxmind/geoipupdate:latest
+
+LABEL maintainer="webanalytics@slainte.at"
+LABEL Description="Init-Container for updating geoip-data"
+
+#

@@ -56,6 +56,28 @@ spec:
       tolerations:
         {{- toYaml .Values.tolerations | nindent 8 }}
 
+      initContainers:
+        - name: fetch-geoip
+          image: ghcr.io/maxmind/geoipupdate:latest
+          env:
+            - name: GEOIPUPDATE_ACCOUNT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: maxmind-credentials
+                  key: account-id
+            - name: GEOIPUPDATE_LICENSE_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: maxmind-credentials
+                  key: license-key
+            - name: GEOIPUPDATE_EDITION_IDS
+              value: "GeoLite2-ASN"
+            - name: GEOIPUPDATE_DB_DIR
+              value: {{ .Values.persistence.mountPath }}
+          volumeMounts:
+            - name: geoip
+              mountPath: {{ .Values.persistence.mountPath }}
+
       containers:
         - name: {{ .Chart.Name }}
           # command: ["sh", "-c", "while true; do date; sleep 5; done"] # List mounted files every 5 seconds for verification
@@ -85,16 +107,16 @@ spec:
             - name: tmp
               mountPath: /tmp
             {{- if .Values.persistence.enabled }}
-            - name: data
+            - name: geoip
               mountPath: {{ .Values.persistence.mountPath }}
             {{- end }}
       volumes:
         - name: tmp
           emptyDir: {}
         {{- if .Values.persistence.enabled }}
-        - name: data
+        - name: geoip
           persistentVolumeClaim:
             claimName: {{ include "app.fullname" . }}
-        {{- end }}
+        {{- end }}      
 ---
 {{- end }}

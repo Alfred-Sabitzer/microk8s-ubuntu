@@ -67,7 +67,7 @@ persistence:
   storageClass: "ceph-rbd"
   accessMode: ReadWriteOnce
   size: 5Gi
-  mountPath: /data
+  mountPath: /geoip
 
 metrics:
   enabled: true
