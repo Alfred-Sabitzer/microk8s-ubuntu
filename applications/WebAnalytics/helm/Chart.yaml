@@ -1,6 +1,6 @@
 apiVersion: v2
-name: busybox
-description: Helm Chart for applying a busybox
+name: webanalytics
+description: Frontend-application for webanalytics
 type: application
 version: 1.0.0
 appVersion: "1.0.0"

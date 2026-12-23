@@ -3,7 +3,7 @@
 set -Eeuo pipefail
 
 ACTION="${1:-check}"
-ENVIRONMENT_FILE="${2:-helm-busybox.env}"
+ENVIRONMENT_FILE="${2:-webanalytics.env}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 log() {

@@ -63,7 +63,7 @@ for file in "${FILES[@]}"; do
     if [[ "$file" == *.conf || "$file" == *.ini || "$file" == *.html ||
           "$file" == *.php || "$file" == *.sh || "$file" == *.txt ||
           "$file" == *.json || "$file" == *.yaml || "$file" == *.yml ||
-          "$file" == *.xml || "$file" == *.webmanifest ||
+          "$file" == *.xml || "$file" == *.webmanifest || "$file" == *.sql ||
           "$file" == */authorized_keys ]]; then
         TEXT_FILES+=("$key|$file")
     else
@@ -84,6 +84,9 @@ trap 'rm -f "$TMP_FILE"' EXIT
     echo "kind: ConfigMap"
     echo "metadata:"
     echo "  name: $NAME"
+    echo "  namespace: {{ .Release.Namespace }}"
+    echo "  labels:"
+    echo "      {{- include "app.labels" . | nindent 4 }}"
 
     if ((${#TEXT_FILES[@]} > 0)); then
         echo "data:"
