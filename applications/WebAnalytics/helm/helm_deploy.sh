@@ -42,6 +42,11 @@ main() {
         --set "image.project=$project" \
         --set "image.repository=$image" \
         --set "image.digest=$digest" \
+        --set "init_image.registry=$HARBOR_LINK" \
+        --set "init_image.tag=$tag" \
+        --set "init_image.project=$project" \
+        --set "init_image.repository=$init_image" \
+        --set "init_image.digest=$init_digest" \
         --set "buildInfo.tool=$build" 
       ;;
     delete)

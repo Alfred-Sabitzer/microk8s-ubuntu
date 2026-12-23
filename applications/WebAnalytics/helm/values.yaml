@@ -11,6 +11,15 @@ image:
   pullSecrets:
     - harbor-pull
 
+init_image:
+  registry: harbor.test.slainte.at
+  project: webhook
+  repository: webhook
+  tag: "20261121"
+  digest: ""
+  strategy: RollingUpdate
+  pullPolicy: IfNotPresent
+
 deployment:
   enabled: true
   restartPolicy: Always
