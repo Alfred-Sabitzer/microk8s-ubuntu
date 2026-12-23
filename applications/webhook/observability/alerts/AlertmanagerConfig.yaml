@@ -3,7 +3,7 @@
 # 6. AlertmanagerConfig.yaml
 # Das ist die zentrale Konfiguration, welche deine bisherige native alertmanager.yaml ersetzt.
 ---
-apiVersion: https://coreos.com
+apiVersion: monitoring.coreos.com/v1alpha1
 kind: AlertmanagerConfig
 
 metadata:
