@@ -1,0 +1,28 @@
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: {{ .Release.Name }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    release: kube-prom-stack
+    {{- include "webhook.SelectorLabels" . | nindent 4 }}
+spec:
+  selector:
+    matchLabels:
+      {{- include "webhook.SelectorLabels" . | nindent 8 }}
+  namespaceSelector:
+    matchNames:
+      - {{ .Release.Namespace }}
+  endpoints:
+    - port: http
+      scheme: http
+      path: /metrics
+      interval: 30s
+      scrapeTimeout: 10s
+      params:
+        format:
+          - prometheus
+      tlsConfig:
+        insecureSkipVerify: true
+---

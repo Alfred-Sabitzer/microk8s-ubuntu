@@ -70,13 +70,13 @@ persistence:
   mountPath: /data
 
 metrics:
-  enabled: false
+  enabled: true
   port: 8080
   path: /metrics
   prometheusNamespace: monitoring
   prometheusPrincipal: "cluster.local/ns/monitoring/sa/prometheus-k8s"
   serviceMonitor:
-    enabled: false
+    enabled: true
     interval: 30s
     labels:
       release: kube-prom-stack

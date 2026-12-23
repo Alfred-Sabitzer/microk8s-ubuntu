@@ -1,0 +1,13 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: geoLite2-asn-cm
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "app.labels" . | nindent 4 }}  
+binaryData:
+  GeoLite2-ASN.mmdb: |
+{{ .Files.Get "files/GeoLite2-ASN.mmdb" | indent 4 }}
+immutable: true
+---

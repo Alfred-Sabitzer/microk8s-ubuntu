@@ -1,0 +1,13 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: geoLite2-city-cm
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "app.labels" . | nindent 4 }}  
+binaryData:
+  GeoLite2-City.mmdb: |
+{{ .Files.Get "files/GeoLite2-City.mmdb" | indent 4 }}
+immutable: true
+---

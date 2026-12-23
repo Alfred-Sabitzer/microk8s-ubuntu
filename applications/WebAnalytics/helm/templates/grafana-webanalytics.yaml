@@ -1,0 +1,14 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Namespace }}-cm
+  namespace: {{ .Release.Namespace }}
+  labels:
+    grafana_dashboard: "1"
+    {{- include "app.labels" . | nindent 4 }}  
+data:
+  {{ .Release.Namespace }}.json: |-
+{{ .Files.Get "files/grafana-cnpg-dashboard.json" | indent 4 }}
+immutable: true
+---
