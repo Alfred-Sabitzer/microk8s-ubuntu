@@ -17,9 +17,9 @@ PROJECT="webanalytics"
 TAG="${TAG:-$(date +'%Y%m%d')}"
 
 IMAGES=(
-    "webanalytics:dockerfile"
-    "geoipupdate:dockerfile_geoipupdate"
-    "postgres:dockerfile_postgres"
+    "webanalytics:dockerfile:${TAG}"
+    "geoipupdate:dockerfile_geoipupdate:${TAG}"
+    "postgres:dockerfile_postgres:19.0-${TAG}"
 )
 
 ###############################################################################
@@ -89,7 +89,8 @@ build_and_push() {
 
     local image="$1"
     local dockerfile="$2"
-    local image_ref="${HARBOR_LINK}/${PROJECT}/${image}:${TAG}"
+    local tag="$3"
+    local image_ref="${HARBOR_LINK}/${PROJECT}/${image}:${tag}"
     local digest_file="${TMP_DIR}/${image}.digest"
     local digest
 
@@ -122,7 +123,7 @@ build_and_push() {
     {
         printf 'export %s_HARBOR_LINK=%q\n' "$image" "$HARBOR_LINK"
         printf 'export %s_BUILD=%q\n' "$image" "$BUILD"
-        printf 'export %s_TAG=%q\n' "$image" "$TAG"
+        printf 'export %s_TAG=%q\n' "$image" "$tag"
         printf 'export %s_PROJECT=%q\n' "$image" "$PROJECT"
         printf 'export %s_IMAGE=%q\n' "$image" "$image"
         printf 'export %s_DIGEST=%q\n' "$image" "$digest"
@@ -141,12 +142,12 @@ log "Tag: $TAG"
 
 for entry in "${IMAGES[@]}"; do
 
-    IFS=: read -r image dockerfile <<< "$entry"
+    IFS=: read -r image dockerfile tag <<< "$entry"
 
     [[ -n "$image" && -n "$dockerfile" ]] ||
         die "Invalid image configuration: $entry"
 
-    build_and_push "$image" "$dockerfile"
+    build_and_push "$image" "$dockerfile" "$tag"
 
 done
 

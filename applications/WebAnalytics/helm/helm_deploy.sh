@@ -67,6 +67,7 @@ main() {
         --set "cnpg.storageClass=ceph-rbd" \
         --set "cnpg.database=${postgres_PROJECT}" \
         --set "cnpg.owner=${postgres_PROJECT}"
+      ;;
 
     delete)
       "${HELM[@]}" uninstall --ignore-not-found --namespace "$TARGET_NAMESPACE" "$RELEASE_NAME"
