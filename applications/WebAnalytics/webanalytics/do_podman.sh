@@ -22,10 +22,10 @@ export HARBOR_LINK build tag project image
 [[ -n "${HARBOR_USER:-}" && -n "${HARBOR_PASSWORD:-}" ]] || die "HARBOR_USER and HARBOR_PASSWORD are required"
 printf '%s' "$HARBOR_PASSWORD" | "${build}" login "$HARBOR_LINK" -u "$HARBOR_USER" --password-stdin
 # --network=host is needed becaus of lxd-container networking issues
+image="webanalytics"
 ${build} build --network=host --no-cache --force-rm . -t "${HARBOR_LINK}/${project}/${image}:${tag}" -f dockerfile
 digest=$(${build} push "${HARBOR_LINK}/${project}/${image}:${tag}" --digestfile=/dev/stdout | tail -n 1)
-#
-cat << EOF > ${build}_${project}_${image}_${tag}.sh
+cat << EOF > ${build}_${project}.sh
 #!/bin/bash
 ############################################################################################
 #
@@ -55,7 +55,80 @@ cosign login \${HARBOR_LINK} --username=\${COSIGN_USER} --password=\${HARBOR_PAS
 cosign sign --key <(echo "\${COSIGN_PRIVATE_KEY}") --allow-insecure-registry  \${HARBOR_LINK}/\${project}/\${image}@\${digest}
 # Verifying with a public key variable
 cosign verify --key <(echo "\${COSIGN_PUBLIC_KEY}") --allow-insecure-registry  \${HARBOR_LINK}/\${project}/\${image}@\${digest}
-echo "Exit-Code: $?"
+echo "👍 ${project/image} Exit-Code: $?" >&2
+#
+EOF
+
+cat << EOF > ${build}_${project}.env
+############################################################################################
+#
+# image ${HARBOR_LINK}/${project}/${image}:${tag}
+#
+############################################################################################
+export HARBOR_LINK="${HARBOR_LINK}"
+export build="${build}"
+export tag="${tag}"
+export project="${project}"
+export image="${image}"
+export digest="${digest}"
+EOF
+
+image="geoipupdate"
+${build} build --network=host --no-cache --force-rm . -t "${HARBOR_LINK}/${project}/${image}:${tag}" -f dockerfile_geoipupdate
+digest=$(${build} push "${HARBOR_LINK}/${project}/${image}:${tag}" --digestfile=/dev/stdout | tail -n 1)
+
+cat << EOF >> ${build}_${project}.sh
+#
+cosign sign --key <(echo "\${COSIGN_PRIVATE_KEY}") --allow-insecure-registry  \${HARBOR_LINK}/\${project}/\${image}@\${digest}
+# Verifying with a public key variable
+cosign verify --key <(echo "\${COSIGN_PUBLIC_KEY}") --allow-insecure-registry  \${HARBOR_LINK}/\${project}/\${image}@\${digest}
+echo "👍 ${project/image} Exit-Code: $?" >&2
+#
+EOF
+
+cat << EOF >> ${build}_${project}.env
+############################################################################################
+#
+# image ${HARBOR_LINK}/${project}/${image}:${tag}
+#
+############################################################################################
+export geoipupdate_HARBOR_LINK="${HARBOR_LINK}"
+export geoipupdate_build="${build}"
+export geoipupdate_tag="${tag}"
+export geoipupdate_project="${project}"
+export geoipupdate_image="${image}"
+export geoipupdate_digest="${digest}"
+EOF
+
+image="postgres"
+${build} build --network=host --no-cache --force-rm . -t "${HARBOR_LINK}/${project}/${image}:${tag}" -f dockerfile_postgres
+digest=$(${build} push "${HARBOR_LINK}/${project}/${image}:${tag}" --digestfile=/dev/stdout | tail -n 1)
+
+cat << EOF >> ${build}_${project}.sh
+#
+cosign sign --key <(echo "\${COSIGN_PRIVATE_KEY}") --allow-insecure-registry  \${HARBOR_LINK}/\${project}/\${image}@\${digest}
+# Verifying with a public key variable
+cosign verify --key <(echo "\${COSIGN_PUBLIC_KEY}") --allow-insecure-registry  \${HARBOR_LINK}/\${project}/\${image}@\${digest}
+echo "👍 ${project/image} Exit-Code: $?" >&2
+#
+EOF
+
+cat << EOF >> ${build}_${project}.env
+############################################################################################
+#
+# image ${HARBOR_LINK}/${project}/${image}:${tag}
+#
+############################################################################################
+export postgres_HARBOR_LINK="${HARBOR_LINK}"
+export postgres_build="${build}"
+export postgres_tag="${tag}"
+export postgres_project="${project}"
+export postgres_image="${image}"
+export postgres_digest="${digest}"
+EOF
+
+
+cat << EOF >> ${build}_${project}.sh
 #
 rm -rf "\${DOCKER_CONFIG}"
 unset COSIGN_USER
@@ -66,18 +139,4 @@ unset COSIGN_PUBLIC_KEY
 #
 EOF
 chmod 755 ${build}_${project}_${image}_${tag}.sh
-#
-cat << EOF > ${build}_${project}_${image}_${tag}.env
-############################################################################################
-#
-# This env file contains necessary variables to be used for creating kubernetes yaml files for deployment of the image ${HARBOR_LINK}/${project}/${image}:${tag}
-#
-############################################################################################
-export HARBOR_LINK="${HARBOR_LINK}"
-export build="${build}"
-export tag="${tag}"
-export project="${project}"
-export image="${image}"
-export digest="${digest}"
-EOF
 #

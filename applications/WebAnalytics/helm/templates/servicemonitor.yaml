@@ -6,11 +6,11 @@ metadata:
   namespace: {{ .Release.Namespace }}
   labels:
     release: kube-prom-stack
-    {{- include "webhook.SelectorLabels" . | nindent 4 }}
+    {{- include "app.selectorLabels" . | nindent 4 }}
 spec:
   selector:
     matchLabels:
-      {{- include "webhook.SelectorLabels" . | nindent 8 }}
+      {{- include "app.selectorLabels" . | nindent 8 }}
   namespaceSelector:
     matchNames:
       - {{ .Release.Namespace }}

@@ -1,0 +1,6 @@
+# Always use harbor.test.slainte.at/ghcr.io for public images, to avoid rate limits from ghcr.io
+FROM harbor.test.slainte.at/ghcr/cloudnative-pg/postgresql:17
+
+LABEL maintainer="webanalytics@slainte.at"
+LABEL Description="Postgres Container"
+#

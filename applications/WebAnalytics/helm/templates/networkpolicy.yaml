@@ -5,7 +5,7 @@ metadata:
   name: {{ .Release.Name }}
   namespace: {{ .Release.Namespace }}
   labels:
-    {{- include "webhook.SelectorLabels" . | nindent 4 }}
+    {{- include "app.selectorLabels" . | nindent 4 }}
 spec:
   podSelector: {}
   policyTypes:
@@ -18,5 +18,5 @@ spec:
           port: {{ .Values.service.port }}
   podSelector:
     matchLabels:
-      {{- include "webhook.SelectorLabels" . | nindent 8 }}
+      {{- include "app.selectorLabels" . | nindent 8 }}
 ---
