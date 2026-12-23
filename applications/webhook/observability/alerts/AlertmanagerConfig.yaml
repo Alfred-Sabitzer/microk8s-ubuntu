@@ -1,7 +1,9 @@
 # 6. AlertmanagerConfig.yaml
 # Das ist die zentrale Konfiguration, welche deine bisherige native alertmanager.yaml ersetzt.
+# 6. AlertmanagerConfig.yaml
+# Das ist die zentrale Konfiguration, welche deine bisherige native alertmanager.yaml ersetzt.
 ---
-apiVersion: monitoring.coreos.com/v1alpha1
+apiVersion: https://coreos.com
 kind: AlertmanagerConfig
 
 metadata:
@@ -9,10 +11,37 @@ metadata:
   namespace: observability
 
 spec:
+  inhibitRules:
+    # Unterdrückt info-Alerts, solange InfoInhibitor im selben Namespace aktiv ist
+    - sourceMatch:
+        - name: alertname
+          matchType: "="
+          value: InfoInhibitor
+      targetMatch:
+        - name: severity
+          matchType: "="
+          value: info
+      equal:
+        - namespace
+
+    # Unterdrückt warning/info-Alerts, wenn bereits ein critical-Alert für denselben Alert & Namespace feuert
+    - sourceMatch:
+        - name: severity
+          matchType: "="
+          value: critical
+      targetMatch:
+        - name: severity
+          matchType: "=~"
+          value: "warning|info"
+      equal:
+        - namespace
+        - alertname
+
   route:
     receiver: webhook
 
     groupBy:
+      - namespace
       - alertname
       - severity
 
@@ -21,90 +50,86 @@ spec:
     repeatInterval: 4h
 
     routes:
+      # Watchdog und InfoInhibitor sofort ins Leere laufen lassen
+      - receiver: 'null'
+        matchers:
+          - name: alertname
+            matchType: "=~"
+            value: "Watchdog|InfoInhibitor"
 
-      # All webhook-related failures bypass the webhook
+      # Alle Webhook-Fehler umgehen den Webhook und gehen direkt per E-Mail raus
       - receiver: webhook-failure-email
-
         matchers:
           - name: fallback
             matchType: "="
             value: "true"
-
         groupWait: 10s
         groupInterval: 1m
         repeatInterval: 5m
         continue: false
 
-      # Critical alerts
+      # Critical Alerts -> E-Mail-Webhook
       - receiver: webhook
-
         matchers:
           - name: severity
             matchType: "="
             value: critical
-
         repeatInterval: 15m
         continue: true
 
-
-      # Critical alerts
+      # Critical Alerts -> zusätzlich an Nextcloud
       - receiver: nextcloud
-
         matchers:
           - name: severity
             matchType: "="
             value: critical
-
         repeatInterval: 15m
 
-      # High severity alerts
+      # High & Warning Alerts (Kubernetes Standard)
       - receiver: webhook
-
         matchers:
           - name: severity
-            matchType: "="
-            value: high
-
+            matchType: "=~"
+            value: "high|warning"
         repeatInterval: 1h
 
-      # Medium severity alerts
+      # Medium Alerts
       - receiver: webhook
-
         matchers:
           - name: severity
             matchType: "="
             value: medium
-
         repeatInterval: 4h
 
-      # Low severity alerts
+      # Low Alerts
       - receiver: webhook
-
         matchers:
           - name: severity
             matchType: "="
             value: low
-
         repeatInterval: 24h
 
+      # Info Alerts ins Leere laufen lassen
+      - receiver: 'null'
+        matchers:
+          - name: severity
+            matchType: "="
+            value: info
+
   receivers:
-
     - name: webhook
-
       webhookConfigs:
         - url: "http://webhook-webhook.webhook.svc.cluster.local:8080/webhook/email"
           sendResolved: true
           maxAlerts: 0
 
     - name: nextcloud
-
       webhookConfigs:
         - url: "http://webhook-webhook.webhook.svc.cluster.local:8080/webhook/nextcloud"
           sendResolved: true
           maxAlerts: 0
 
     - name: webhook-failure-email
-
       emailConfigs:
         - authIdentity: '${ALERTMANAGER_EMAIL_FROM}' # <-- Zwingend erforderlich für SMTP PLAIN!
           authPassword:
@@ -113,12 +138,14 @@ spec:
           authUsername: "${ALERTMANAGER_EMAIL_AUTHUSERNAME}"
           from: "${ALERTMANAGER_EMAIL_FROM}"
           headers:
-          - key: Subject
-            value: '[CRITICAL] Webhook failure - {{ .Status | toUpper }}'
+            - key: Subject
+              value: '[CRITICAL] Webhook failure - {{ .Status | toUpper }}'
           requireTLS: true
           sendResolved: true
           smarthost: "${ALERTMANAGER_EMAIL_SMARTHOST}"
           to: "${ALERTMANAGER_EMAIL_TO}"
+
+    - name: 'null'
 ---
 # Die SMTP-Konfiguration wird hier direkt beim Receiver hinterlegt, da die globale native SMTP-Konfiguration nicht eins zu eins Bestandteil von AlertmanagerConfig.spec ist.
 # Auch global.resolve_timeout wird nicht direkt übernommen. Der Alertmanager-Standardwert beträgt bereits fünf Minuten.

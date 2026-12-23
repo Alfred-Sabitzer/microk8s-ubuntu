@@ -1,8 +1,8 @@
 # Always use harbor.test.slainte.at/dockerhub for public images, to avoid rate limits from dockerhub
 FROM harbor.test.slainte.at/dockerhub/alpine:latest
 
-LABEL maintainer="test@slainte.at"
-LABEL Description="Test busybox"
+LABEL maintainer="webanalytics@slainte.at"
+LABEL Description="Container providin nginx, php for showing infos about web-sessions"
 
 # Variable
 ENV LANG=de_DE.UTF-8
@@ -54,6 +54,6 @@ COPY config/supervisord.conf /etc/supervisord.conf
 COPY monitoring/ /opt/monitoring/
 RUN nginx -t && php-fpm84 -t
 EXPOSE 8080 8081
-HEALTHCHECK CMD curl -fsS http://127.0.0.1:8081/healthz || exit 1
+# HEALTHCHECK CMD curl -fsS http://127.0.0.1:8081/healthz || exit 1
 CMD ["supervisord","-n","-c","/etc/supervisord.conf"]
 #
