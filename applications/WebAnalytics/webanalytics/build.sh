@@ -4,6 +4,9 @@
 # Build and deploy images to Harbor Project webanalytics
 #
 ################################################################################
+#shopt -o -s errexit    #—Terminates  the shell script  if a command returns an error code.
+#shopt -o -s xtrace #—Displays each command before it is executed.
+#shopt -o -s nounset #-No Variables without definition
 
 set -Eeuo pipefail
 
@@ -19,7 +22,7 @@ TAG="${TAG:-$(date +'%Y%m%d')}"
 IMAGES=(
     "webanalytics:dockerfile:${TAG}"
     "geoipupdate:dockerfile_geoipupdate:${TAG}"
-    "postgres:dockerfile_postgres:19.0-${TAG}"
+    "postgres:dockerfile_postgres:19.0-minimal-trixie-${TAG}"
 )
 
 ###############################################################################
@@ -374,8 +377,8 @@ log "  Environment:    $ENV_FILE"
 log "👍 Images pushed to Harbor:"
 
 for entry in "${IMAGES[@]}"; do
-    IFS=: read -r image dockerfile <<< "$entry"
-    log "  ${HARBOR_LINK}/${PROJECT}/${image}:${TAG}"
+    IFS=: read -r image dockerfile tag <<< "$entry"
+    log "  ${HARBOR_LINK}/${PROJECT}/${image}:${tag}"
 done
 
 log "👍 Done."
