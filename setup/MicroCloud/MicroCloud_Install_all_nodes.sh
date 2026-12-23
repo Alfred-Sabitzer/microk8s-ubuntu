@@ -53,6 +53,10 @@ echo "Bring the nic in proper state via Ansible...  "
 ./cluster_network.sh 
 
 echo "Verifying nic status on all nodes..."
+# Standardwert ist 1 - damit löst Ceph erst aus, wenn mindestens 5 langsame Operationen gleichzeitig auftreten, statt schon bei einer einzigen Spitze.
+ansible microcloud -m shell -a 'sudo microceph.ceph config set osd bluestore_slow_ops_warn_threshold 5'
+
+echo "Verifying nic status on all nodes..."
 ansible microcloud -m shell -a 'sudo networkctl status eno1'
 ansible microcloud -m shell -a 'sudo networkctl status enp2s0'
 

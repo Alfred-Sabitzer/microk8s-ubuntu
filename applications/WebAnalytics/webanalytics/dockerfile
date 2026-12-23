@@ -2,7 +2,7 @@
 FROM harbor.test.slainte.at/dockerhub/alpine:latest
 
 LABEL maintainer="webanalytics@slainte.at"
-LABEL Description="Container providin nginx, php for showing infos about web-sessions"
+LABEL Description="Container providing nginx, php for showing infos about web-sessions"
 
 # Variable
 ENV LANG=de_DE.UTF-8
@@ -17,7 +17,8 @@ RUN apk add --update --no-cache tzdata &&\
     rm -rf /usr/share/zoneinfo
 RUN apk add ca-certificates 
 #
-RUN apk add --no-cache nginx \
+RUN apk add --update --no-cache \
+    nginx \
     php84 \
     php84-fpm \
     php84-session \
