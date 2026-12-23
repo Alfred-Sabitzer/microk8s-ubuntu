@@ -58,10 +58,10 @@ spec:
 
       initContainers:
         - name: fetch-geoip
-          {{- if .Values.init_image.digest }}
-          image: {{ printf "%s/%s/%s@%s" .Values.init_image.registry .Values.init_image.project .Values.image.repository .Values.init_image.digest | quote }}
+          {{- if .Values.image.geoipupdate_DIGEST }}
+          image: {{ printf "%s/%s/%s@%s" .Values.image.geoipupdate_HARBOR_LINK .Values.image.geoipupdate_PROJECT .Values.image.geoipupdate_IMAGE .Values.image.geoipupdate_DIGEST | quote }}
           {{- else }}
-          image: {{ printf "%s/%s/%s:%s" .Values.init_image.registry .Values.init_image.project .Values.image.repository .Values.image.tag | quote }}
+          image: {{ printf "%s/%s/%s:%s" .Values.image.geoipupdate_HARBOR_LINK .Values.image.geoipupdate_PROJECT .Values.image.geoipupdate_IMAGE .Values.image.geoipupdate_TAG | quote }}
           {{- end }}
           env:
             - name: GEOIPUPDATE_ACCOUNT_ID
@@ -87,11 +87,12 @@ spec:
       containers:
         - name: {{ .Chart.Name }}
           # command: ["sh", "-c", "while true; do date; sleep 5; done"] # List mounted files every 5 seconds for verification
-          {{- if .Values.image.digest }}
-          image: {{ printf "%s/%s/%s@%s" .Values.image.registry .Values.image.project .Values.image.repository .Values.image.digest | quote }}
+          {{- if .Values.image.webanalytics_DIGEST }}
+          image: {{ printf "%s/%s/%s@%s" .Values.image.webanalytics_HARBOR_LINK .Values.image.webanalytics_PROJECT .Values.image.webanalytics_IMAGE .Values.image.webanalytics_DIGEST | quote }}
           {{- else }}
-          image: {{ printf "%s/%s/%s:%s" .Values.image.registry .Values.image.project .Values.image.repository .Values.image.tag | quote }}
+          image: {{ printf "%s/%s/%s:%s" .Values.image.webanalytics_HARBOR_LINK .Values.image.webanalytics_PROJECT .Values.image.webanalytics_IMAGE .Values.image.webanalytics_TAG | quote }}
           {{- end }}
+
 
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           securityContext:

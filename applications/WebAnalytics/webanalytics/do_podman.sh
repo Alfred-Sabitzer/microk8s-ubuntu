@@ -55,7 +55,7 @@ cosign login \${HARBOR_LINK} --username=\${COSIGN_USER} --password=\${HARBOR_PAS
 cosign sign --key <(echo "\${COSIGN_PRIVATE_KEY}") --allow-insecure-registry  \${HARBOR_LINK}/\${project}/\${image}@\${digest}
 # Verifying with a public key variable
 cosign verify --key <(echo "\${COSIGN_PUBLIC_KEY}") --allow-insecure-registry  \${HARBOR_LINK}/\${project}/\${image}@\${digest}
-echo "👍 ${project/image} Exit-Code: $?" >&2
+echo "👍 ${project}/${image} Exit-Code: $?" >&2
 #
 EOF
 
@@ -79,10 +79,12 @@ digest=$(${build} push "${HARBOR_LINK}/${project}/${image}:${tag}" --digestfile=
 
 cat << EOF >> ${build}_${project}.sh
 #
+image="${image}"
+digest="${digest}"
 cosign sign --key <(echo "\${COSIGN_PRIVATE_KEY}") --allow-insecure-registry  \${HARBOR_LINK}/\${project}/\${image}@\${digest}
 # Verifying with a public key variable
 cosign verify --key <(echo "\${COSIGN_PUBLIC_KEY}") --allow-insecure-registry  \${HARBOR_LINK}/\${project}/\${image}@\${digest}
-echo "👍 ${project/image} Exit-Code: $?" >&2
+echo "👍 ${project}/${image} Exit-Code: $?" >&2
 #
 EOF
 
@@ -106,10 +108,12 @@ digest=$(${build} push "${HARBOR_LINK}/${project}/${image}:${tag}" --digestfile=
 
 cat << EOF >> ${build}_${project}.sh
 #
+image="${image}"
+digest="${digest}"
 cosign sign --key <(echo "\${COSIGN_PRIVATE_KEY}") --allow-insecure-registry  \${HARBOR_LINK}/\${project}/\${image}@\${digest}
 # Verifying with a public key variable
 cosign verify --key <(echo "\${COSIGN_PUBLIC_KEY}") --allow-insecure-registry  \${HARBOR_LINK}/\${project}/\${image}@\${digest}
-echo "👍 ${project/image} Exit-Code: $?" >&2
+echo "👍 ${project}/${image} Exit-Code: $?" >&2
 #
 EOF
 
@@ -138,5 +142,5 @@ unset COSIGN_PRIVATE_KEY
 unset COSIGN_PUBLIC_KEY
 #
 EOF
-chmod 755 ${build}_${project}_${image}_${tag}.sh
+chmod 755 ${build}_${project}.sh
 #

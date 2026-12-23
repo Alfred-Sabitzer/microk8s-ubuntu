@@ -1,24 +1,31 @@
 replicaCount: 1
 
 image:
-  registry: harbor.test.slainte.at
-  project: webhook
-  repository: webhook
-  tag: "20261121"
-  digest: ""
   strategy: RollingUpdate
   pullPolicy: IfNotPresent
   pullSecrets:
     - harbor-pull
 
-init_image:
-  registry: harbor.test.slainte.at
-  project: webhook
-  repository: webhook
-  tag: "20261121"
-  digest: ""
-  strategy: RollingUpdate
-  pullPolicy: IfNotPresent
+  webanalytics_HARBOR_LINK: harbor.test.slainte.at
+  webanalytics_BUILD: podman
+  webanalytics_TAG: "20261223"
+  webanalytics_PROJECT: webanalytics
+  webanalytics_IMAGE: webanalytics
+  webanalytics_DIGEST: sha256:c1b56c9ab44b5b2e35c174eaa5f3e2979578966554d1aa8f9b15fa081587da36
+
+  geoipupdate_HARBOR_LINK: harbor.test.slainte.at
+  geoipupdate_BUILD: podman
+  geoipupdate_TAG: "20261223"
+  geoipupdate_PROJECT: webanalytics
+  geoipupdate_IMAGE: geoipupdate
+  geoipupdate_DIGEST: sha256:f85fa59216c58f81fc6390f3182dece0beed6adf941e3e8100cd06ce3fe8703c
+
+  postgres_HARBOR_LINK: harbor.test.slainte.at
+  postgres_BUILD: podman
+  postgres_TAG: "20261223"
+  postgres_PROJECT: webanalytics
+  postgres_IMAGE: postgres
+  postgres_DIGEST: sha256:f5a8316b3bbbb0bb54664769aa6f6c73ada6f0d6b530b648b517e63918bd2965
 
 deployment:
   enabled: true

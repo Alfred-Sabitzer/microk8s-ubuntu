@@ -3,7 +3,7 @@
 set -Eeuo pipefail
 
 ACTION="${1:-check}"
-ENVIRONMENT_FILE="${2:-webanalytics.env}"
+ENVIRONMENT_FILE="${2:-podman_webanalytics.env}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 log() {
@@ -37,18 +37,27 @@ main() {
       "${HELM[@]}" upgrade --install "$RELEASE_NAME" "$SCRIPT_DIR" \
         --namespace "$TARGET_NAMESPACE" \
         --create-namespace \
-        --set "image.registry=$HARBOR_LINK" \
-        --set "image.tag=$tag" \
-        --set "image.project=$project" \
-        --set "image.repository=$image" \
-        --set "image.digest=$digest" \
-        --set "init_image.registry=$HARBOR_LINK" \
-        --set "init_image.tag=$tag" \
-        --set "init_image.project=$project" \
-        --set "init_image.repository=$init_image" \
-        --set "init_image.digest=$init_digest" \
-        --set "buildInfo.tool=$build" 
+        --set "image.registry=${HARBOR_LINK}" \
+        --set "image.webanalytics_HARBOR_LINK=${webanalytics_HARBOR_LINK}" \
+        --set "image.webanalytics_BUILD=${webanalytics_BUILD}" \
+        --set "image.webanalytics_TAG=${webanalytics_TAG}" \
+        --set "image.webanalytics_PROJECT=${webanalytics_PROJECT}" \
+        --set "image.webanalytics_IMAGE=${webanalytics_IMAGE}" \
+        --set "image.webanalytics_DIGEST=${webanalytics_DIGEST}" \
+        --set "image.geoipupdate_HARBOR_LINK=${geoipupdate_HARBOR_LINK}" \
+        --set "image.geoipupdate_BUILD=${geoipupdate_BUILD}" \
+        --set "image.geoipupdate_TAG=${geoipupdate_TAG}" \
+        --set "image.geoipupdate_PROJECT=${geoipupdate_PROJECT}" \
+        --set "image.geoipupdate_IMAGE=${geoipupdate_IMAGE}" \
+        --set "image.geoipupdate_DIGEST=${geoipupdate_DIGEST}" \
+        --set "image.postgres_HARBOR_LINK=${postgres_HARBOR_LINK}" \
+        --set "image.postgres_BUILD=${postgres_BUILD}" \
+        --set "image.postgres_TAG=${postgres_TAG}" \
+        --set "image.postgres_PROJECT=${postgres_PROJECT}" \
+        --set "image.postgres_IMAGE=${postgres_IMAGE}" \
+        --set "image.postgres_DIGEST=${postgres_DIGEST}2
       ;;
+
     delete)
       "${HELM[@]}" uninstall --ignore-not-found --namespace "$TARGET_NAMESPACE" "$RELEASE_NAME"
       ;;
