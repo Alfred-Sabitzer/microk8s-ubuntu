@@ -74,9 +74,11 @@ spec:
               value: "GeoLite2-ASN"
             - name: GEOIPUPDATE_DB_DIR
               value: {{ .Values.persistence.mountPath }}
+          {{- if .Values.persistence.enabled }}
           volumeMounts:
             - name: geoip
               mountPath: {{ .Values.persistence.mountPath }}
+          {{- end }}
 
       containers:
         - name: {{ .Chart.Name }}
