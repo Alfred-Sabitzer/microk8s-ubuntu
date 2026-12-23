@@ -5,7 +5,7 @@ metadata:
   name: {{ .Release.Name }}-db-schema
   namespace: {{ .Release.Namespace }}
   labels:
-    {{- include "app.labels" . | nindent 4 }}  
+    {{- include "app.labels" . | nindent 4 }}
 data:
   schema.sql: |
 {{ .Files.Get "files/schema.sql" | indent 4 }}
@@ -16,7 +16,7 @@ metadata:
   name: {{ .Release.Name }}-pg
   namespace: {{ .Release.Namespace }}
   labels:
-    {{- include "app.labels" . | nindent 4 }}  
+    {{- include "app.labels" . | nindent 4 }}
 spec:
   instances: {{ .Values.cnpg.instances }}
   imageName: {{ .Values.cnpg.imageName | quote }}
@@ -26,7 +26,7 @@ spec:
       owner: {{ .Values.cnpg.owner | quote }}
       postInitApplicationSQLRefs:
         configMapRefs:
-          - name: {{ .Release.Name }}-db-schema
+          - name: {{ .Release.Name }}-schema
             key: schema.sql
   storage:
     size: {{ .Values.cnpg.size | quote }}
@@ -38,6 +38,4 @@ spec:
   affinity:
     enablePodAntiAffinity: true
     podAntiAffinityType: preferred
-  monitoring:
-    enablePodMonitor: {{ and .Values.monitoring.enabled .Values.cnpg.podMonitor }}
 {{- end }}

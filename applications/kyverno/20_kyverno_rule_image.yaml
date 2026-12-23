@@ -77,7 +77,11 @@ spec:
 
   validations:
     - expression: >-
-        images.containers.map(
+        (
+          images.containers +
+          images.initContainers +
+          images.ephemeralContainers
+        ).map(
           image,
           verifyImageSignatures(
             image,
@@ -89,5 +93,5 @@ spec:
         )
 
       message: >-
-        All container images must have a valid Cosign signature.
+        All container, init container and ephemeral container images must have a valid Cosign signature.
 ---

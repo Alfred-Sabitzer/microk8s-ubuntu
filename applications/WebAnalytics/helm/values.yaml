@@ -1,6 +1,12 @@
-replicaCount: 1
+replicaCount: 2
 
 image:
+  registry: harbor.test.slainte.at
+  project: webhook
+  repository: webhook
+  tag: "20261121"
+  digest: ""
+
   strategy: RollingUpdate
   pullPolicy: IfNotPresent
   pullSecrets:
@@ -26,6 +32,9 @@ image:
   postgres_PROJECT: webanalytics
   postgres_IMAGE: postgres
   postgres_DIGEST: sha256:f5a8316b3bbbb0bb54664769aa6f6c73ada6f0d6b530b648b517e63918bd2965
+
+buildInfo:
+  tool: podman
 
 deployment:
   enabled: true
@@ -139,5 +148,3 @@ cnpg:
   resources:
     requests: {cpu: 250m, memory: 512Mi}
     limits: {cpu: '2', memory: 2Gi}
-  podMonitor: true
-

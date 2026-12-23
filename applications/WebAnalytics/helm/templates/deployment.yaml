@@ -20,12 +20,6 @@ spec:
         {{- include "app.selectorLabels" . | nindent 8 }}
       annotations:
         {{- include "app.annotations" . | nindent 8 }}
-        {{- if .Values.metrics.enabled }}
-        # Optional: Falls Istio Prometheus-Metriken automatisch mergen soll
-        prometheus.io/scrape: "{{ .Values.metrics.enabled }}"
-        prometheus.io/port: "{{ .Values.metrics.port }}"
-        prometheus.io/path: "{{ .Values.metrics.path }}"
-        {{- end }}
     spec:
 
       {{- with .Values.image.pullSecrets }}
@@ -78,6 +72,12 @@ spec:
               value: "GeoLite2-ASN"
             - name: GEOIPUPDATE_DB_DIR
               value: {{ .Values.persistence.mountPath }}
+
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          securityContext:
+            {{- toYaml .Values.containerSecurityContext | nindent 12 }}
+
+
           {{- if .Values.persistence.enabled }}
           volumeMounts:
             - name: geoip
@@ -124,6 +124,6 @@ spec:
         - name: geoip
           persistentVolumeClaim:
             claimName: {{ include "app.fullname" . }}
-        {{- end }}      
+        {{- end }}
 ---
 {{- end }}

@@ -37,7 +37,12 @@ main() {
       "${HELM[@]}" upgrade --install "$RELEASE_NAME" "$SCRIPT_DIR" \
         --namespace "$TARGET_NAMESPACE" \
         --create-namespace \
+        --set "build.tool=${webanalytics_BUILD}" \
+        --set "image.tag=${webanalytics_TAG}" \
+        --set "image.project=${webanalytics_PROJECT}" \
+        --set "image.repository=${webanalytics_IMAGE}" \
         --set "image.registry=${HARBOR_LINK}" \
+        --set "image.webanalytics_DIGEST=${webanalytics_DIGEST}" \
         --set "image.webanalytics_HARBOR_LINK=${webanalytics_HARBOR_LINK}" \
         --set "image.webanalytics_BUILD=${webanalytics_BUILD}" \
         --set "image.webanalytics_TAG=${webanalytics_TAG}" \
@@ -55,8 +60,13 @@ main() {
         --set "image.postgres_TAG=${postgres_TAG}" \
         --set "image.postgres_PROJECT=${postgres_PROJECT}" \
         --set "image.postgres_IMAGE=${postgres_IMAGE}" \
-        --set "image.postgres_DIGEST=${postgres_DIGEST}2
-      ;;
+        --set "image.postgres_DIGEST=${postgres_DIGEST}" \
+        --set "cnpg.enabled=true" \
+        --set "cnpg.instances=1" \
+        --set "cnpg.imageName=${postgres_HARBOR_LINK}/${postgres_PROJECT}/${postgres_IMAGE}@${postgres_DIGEST}" \
+        --set "cnpg.storageClass=ceph-rbd" \
+        --set "cnpg.database=${postgres_PROJECT}" \
+        --set "cnpg.owner=${postgres_PROJECT}"
 
     delete)
       "${HELM[@]}" uninstall --ignore-not-found --namespace "$TARGET_NAMESPACE" "$RELEASE_NAME"
