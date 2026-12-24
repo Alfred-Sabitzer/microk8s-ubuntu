@@ -10,22 +10,28 @@
 set -euo pipefail
 umask 077
 
-# Configure the Harbor endpoint and credentials.  A password can be supplied
-# through HARBOR_PASSWORD or HARBOR_ADMIN_PASSWORD; otherwise, prompt for it.
-: "${HARBOR_URL:=https://harbor.test.slainte.at}"
-: "${HARBOR_USER:=admin}"
-: "${HARBOR_PASSWORD:=${HARBOR_ADMIN_PASSWORD}}"
+HARBOR_IP="$(
+    sudo microk8s kubectl get service harbor \
+        -n harbor \
+        -o jsonpath='{.spec.clusterIP}'
+)"
 
-if [[ -z ${HARBOR_PASSWORD:-} ]]; then
-    read -rsp 'Harbor password: ' HARBOR_PASSWORD </dev/tty
-    echo >&2
-fi
+HARBOR_PORT="$(
+    sudo microk8s kubectl get service harbor \
+        -n harbor \
+        -o jsonpath='{.spec.ports[0].port}'
+)"
+
+[[ -n "$HARBOR_IP" && -n "$HARBOR_PORT" ]] ||
+    die "Could not retrieve Harbor service information"
+
+HARBOR_LINK="${HARBOR_IP}:${HARBOR_PORT}"
+export HARBOR_URL="http://${HARBOR_LINK}"
+export HARBOR_PASSWORD=$(sudo microk8s kubectl get secrets -n harbor secretadminpassword -o jsonpath='{.data.password}' | base64 -d)
+export HARBOR_USER=$(sudo microk8s kubectl get secrets -n harbor secretadminpassword -o jsonpath='{.data.username}' | base64 -d)
 
 # Shared curl options for authenticated Harbor API requests.
 opts=(
-    --cert /etc/containers/certs.d/harbor.test.slainte.at/client.cert
-    --key /etc/containers/certs.d/harbor.test.slainte.at/client.key
-    --cacert /etc/containers/certs.d/harbor.test.slainte.at/ca.crt
     --silent
     --show-error
     --fail-with-body
@@ -84,8 +90,13 @@ list() {
 version() {
     local v
 
+# {"auth_mode":"db_auth","banner_message":"","oidc_provider_name":"","primary_auth_mode":false,"self_registration":false}
+# 'https://harbor.test.slainte.at/api/v2.0/systeminfo' \
+
     v=$(api GET /systeminfo | jq -er .harbor_version)
-    [[ ${v#v} == 2.16.0 ]] || {
+    echo "Server version: $v ${v%-*} " >&2
+
+    [[ "${v#v}" == 2.* ]] || {
         echo "Unsupported version: $v" >&2
         return 1
     }
