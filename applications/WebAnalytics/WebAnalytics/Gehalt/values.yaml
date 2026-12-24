@@ -12,8 +12,9 @@ monitoring:
 cnpg:
   enabled: true
   instances: 3
-  imageName: ghcr.io/cloudnative-pg/postgresql:17
-  storageClass: ''
+  #imageName: ghcr.io/cloudnative-pg/postgresql:17
+  imageName: harbor.test.slainte.at/ghcr.io/cloudnative-pg/postgresql:19.0-minimal-trixie  
+  storageClass: 'ceph-rbd'
   size: 10Gi
   database: analytics
   owner: analytics

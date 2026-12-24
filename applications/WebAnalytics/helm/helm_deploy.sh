@@ -63,11 +63,12 @@ main() {
         --set "image.postgres_DIGEST=${postgres_DIGEST}" \
         --set "cnpg.enabled=true" \
         --set "cnpg.instances=1" \
-        --set "cnpg.imageName=${postgres_HARBOR_LINK}/${postgres_PROJECT}/${postgres_IMAGE}:${postgres_TAG}@${postgres_DIGEST}" \
         --set "cnpg.storageClass=ceph-rbd" \
         --set "cnpg.database=${postgres_PROJECT}" \
         --set "cnpg.owner=${postgres_PROJECT}"
       ;;
+
+#        --set "cnpg.imageName=${postgres_HARBOR_LINK}/ghcr.io/${postgres_IMAGE}:${postgres_TAG}" \
 
     delete)
       "${HELM[@]}" uninstall --ignore-not-found --namespace "$TARGET_NAMESPACE" "$RELEASE_NAME"
