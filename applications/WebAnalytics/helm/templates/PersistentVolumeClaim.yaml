@@ -1,18 +1,18 @@
-{{- if .Values.persistence.enabled }}
+{{- range .Values.pvcs }}
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: {{ include "app.fullname" . }}
-  namespace: {{ .Release.Namespace }}
+  name: {{ .name }}
+  namespace: {{ $.Release.Namespace }}
   labels:
-    {{- include "app.labels" . | nindent 4 }}
+    {{- include "app.labels" $ | nindent 4 }}
 spec:
-  storageClassName: {{ .Values.persistence.storageClass | quote }}
+  storageClassName: {{ .storageClass | quote }}
   accessModes:
-    - {{ .Values.persistence.accessMode }}
+    - {{ .accessMode }}
   resources:
     requests:
-      storage: {{ .Values.persistence.size }}
+      storage: {{ .size }}
 ---
 {{- end }}

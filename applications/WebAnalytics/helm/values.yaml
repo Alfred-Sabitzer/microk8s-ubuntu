@@ -1,4 +1,4 @@
-replicaCount: 2
+replicaCount: 1
 
 image:
   registry: harbor.test.slainte.at
@@ -59,7 +59,7 @@ serviceAccount:
   # If not set and create is true, a name is generated using the fullname template
   name: "busybox-sa"
   automountServiceAccountToken: false
-  
+
 # -- CIS-konformer Pod-SecurityContext (erfüllt Pod Security Standard "restricted")
 podSecurityContext:
   runAsNonRoot: true
@@ -87,13 +87,6 @@ resources:
     cpu: 200m
     memory: 128Mi
 
-persistence:
-  enabled: true
-  storageClass: "ceph-rbd"
-  accessMode: ReadWriteOnce
-  size: 5Gi
-  mountPath: /geoip
-
 metrics:
   enabled: true
   port: 8080
@@ -105,7 +98,7 @@ metrics:
     interval: 30s
     labels:
       release: kube-prom-stack
-      
+
 istio:
   ingressNamespace: istio-system
   allowedPrincipals:
@@ -138,14 +131,19 @@ tolerations: []
 affinity: {}
 
 cnpg:
-  enabled: true
-  instances: 1
-  #imageName: ghcr.io/cloudnative-pg/postgresql:17
-  imageName: harbor.test.slainte.at/ghcr.io/cloudnative-pg/postgresql:19.0-minimal-trixie
-  storageClass: 'ceph-rbd'
-  size: 10Gi
-  database: analytics
-  owner: analytics
-  resources:
-    requests: {cpu: 250m, memory: 512Mi}
-    limits: {cpu: '2', memory: 2Gi}
+  - database: analytics
+    owner: analytics
+    instances: 1
+    imageName: ghcr.io/cloudnative-pg/postgresql:19.0-minimal-trixie
+    storageClass: 'ceph-rbd'
+    size: 10Gi
+    resources:
+      requests: {cpu: 250m, memory: 512Mi}
+      limits: {cpu: '2', memory: 2Gi}
+
+pvcs:
+  - name: data-storage
+    storageClass: "ceph-rbd"
+    accessMode: ReadWriteOnce
+    mountPath: /geoip
+    size: 5Gi

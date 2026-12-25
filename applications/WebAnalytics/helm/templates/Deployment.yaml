@@ -6,20 +6,20 @@ metadata:
   name: {{ include "app.fullname" . }}
   namespace: {{ .Release.Namespace }}
   labels:
-    {{- include "app.labels" . | nindent 4 }}
+    {{- include "app.labels" $ | nindent 4 }}
 spec:
   replicas: {{ .Values.replicaCount }}
   strategy:
     type: {{ .Values.image.strategy }}
   selector:
     matchLabels:
-      {{- include "app.selectorLabels" . | nindent 6 }}
+      {{- include "app.selectorLabels" $ | nindent 6 }}
   template:
     metadata:
       labels:
-        {{- include "app.selectorLabels" . | nindent 8 }}
+        {{- include "app.selectorLabels" $ | nindent 8 }}
       annotations:
-        {{- include "app.annotations" . | nindent 8 }}
+        {{- include "app.annotations" $ | nindent 8 }}
     spec:
 
       {{- with .Values.image.pullSecrets }}
@@ -71,17 +71,18 @@ spec:
             - name: GEOIPUPDATE_EDITION_IDS
               value: "GeoLite2-ASN"
             - name: GEOIPUPDATE_DB_DIR
-              value: {{ .Values.persistence.mountPath }}
+              value: "/geoip"
 
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           securityContext:
             {{- toYaml .Values.containerSecurityContext | nindent 12 }}
 
-
-          {{- if .Values.persistence.enabled }}
           volumeMounts:
-            - name: geoip
-              mountPath: {{ .Values.persistence.mountPath }}
+            - name: tmp
+              mountPath: /tmp
+          {{- range .Values.pvcs }}
+            - name: {{ .name }}
+              mountPath: {{ .mountPath }}
           {{- end }}
 
       containers:
@@ -113,17 +114,17 @@ spec:
           volumeMounts:
             - name: tmp
               mountPath: /tmp
-            {{- if .Values.persistence.enabled }}
-            - name: geoip
-              mountPath: {{ .Values.persistence.mountPath }}
-            {{- end }}
+          {{- range .Values.pvcs }}
+            - name: {{ .name }}
+              mountPath: {{ .mountPath }}
+          {{- end }}
       volumes:
         - name: tmp
           emptyDir: {}
-        {{- if .Values.persistence.enabled }}
-        - name: geoip
+      {{- range .Values.pvcs }}
+        - name: {{ .name }}
           persistentVolumeClaim:
-            claimName: {{ include "app.fullname" . }}
-        {{- end }}
+            claimName: {{ .name }}
+      {{- end }}
 ---
 {{- end }}

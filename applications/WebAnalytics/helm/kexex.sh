@@ -7,7 +7,7 @@
 set -euo pipefail
 
 namespace="${1:-webanalytics}"
-podname="${2:-webanalytics}"
+podname="${2:-webanalytics-webanalytics}"
 
 if ! command -v sudo microk8s >/dev/null 2>&1 && ! command -v kubectl >/dev/null 2>&1; then
   echo "Error: neither sudo microk8s nor kubectl is available in PATH." >&2
