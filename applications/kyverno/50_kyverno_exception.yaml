@@ -51,6 +51,7 @@ spec:
         object.metadata.namespace in [
           "cert-manager",
           "container-object-storage-interface",
+          "container-registry",
           "cloudlena",
           "cnpg-system",
           "duplicati",
