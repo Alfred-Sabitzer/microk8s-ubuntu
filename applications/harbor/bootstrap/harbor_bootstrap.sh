@@ -16,7 +16,6 @@
 #shopt -o -s xtrace #—Displays each command before it is executed.
 shopt -o -s nounset #-No Variables without definition
 
-
 trap 'rc=$?; if [ $rc -ne 0 ]; then echo "Script failed with exit $rc" >&2; fi; exit $rc' EXIT
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -42,7 +41,8 @@ done
 
 echo "microk8s is stopped."
 
-sudo ./harbor_toml.sh
+echo "execute sudo ${SCRIPT_DIR}/harbor_toml.sh"
+sudo ${SCRIPT_DIR}/harbor_toml.sh
 
 until sudo microk8s start; do
   count=$((count+1))
