@@ -57,7 +57,7 @@ create_mirror() {
 
     local directory="${CERTS_DIR}/${registry}"
     local config="${directory}/hosts.toml"
-    local mirror="${HARBOR_URL}/v2/${project}"
+    local mirror="${HARBOR_URL}/v2/${registry}"
     local tmp
 
     log "Configuring registry: ${registry}"
@@ -95,8 +95,8 @@ EOF
 
     cat >> "${tmp}" <<EOF
 
-# Backup - if harbor is not ready, images will be pulled from the original location"
-[host."${upstream}"]
+# Backup - if harbor is not ready, images will be pulled from the original location
+[host."${project}"]
   capabilities = ["pull", "resolve"]
 
 EOF
@@ -129,16 +129,17 @@ EOF
 #     ["/var/snap/microk8s/current/args/certs.d/harbor.deine-domain.local/client.crt", "/var/snap/microk8s/current/args/certs.d/harbor.deine-domain.local/client.key"]
 #   ]
 
-
+#    "registry-1.docker.io|https://registry-1.docker.io|registry-1.docker.io"
+#    "docker.io|https://registry-1.docker.io|docker.io"
 
 MIRROR_CONFIGS=(
-    "docker.io|https://registry-1.docker.io|docker.io"
-    "ghcr.io|https://ghcr.io|ghcr.io"
-    "registry.k8s.io|https://registry.k8s.io|registry.k8s.io"
-    "hub.docker.com|https://hub.docker.com|hub.docker.com"
-    "hub.docker.com|https://registry-1.docker.io|hub.docker.com"
-    "quay.io|https://quay.io|quay.io"
-    "registry.gitlab.com|https://registry.gitlab.com|registry.gitlab.com"
+    "docker.io|https://docker.io|https://registry-1.docker.io"
+    "ghcr.io|https://ghcr.io|https://ghcr.io"
+    "registry.k8s.io|https://registry.k8s.io|https://registry.k8s.io"
+    "hub.docker.com|https://hub.docker.com|https://registry-1.docker.io"
+    "quay.io|https://quay.io|https://quay.io"
+    "registry.gitlab.com|https://registry.gitlab.com|https://registry.gitlab.com"
+    "reg.kyverno.io|https://reg.kyverno.io|https://reg.kyverno.io"
 )
 
 for mirror_config in "${MIRROR_CONFIGS[@]}"; do
