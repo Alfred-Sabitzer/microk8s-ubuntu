@@ -81,6 +81,9 @@ spec:
           images.containers +
           images.initContainers +
           images.ephemeralContainers
+        ).filter(
+          image,
+          !image.startsWith("ghcr.io/cloudnative-pg/")
         ).map(
           image,
           verifyImageSignatures(
