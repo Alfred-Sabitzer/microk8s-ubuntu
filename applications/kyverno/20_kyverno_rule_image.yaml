@@ -41,9 +41,10 @@ spec:
         resources:
           - pods
 
-  # Match all container images.
+  # # Match all container images.
   matchImageReferences:
-    - glob: "*"
+    - expression: >-
+        !ref.startsWith("ghcr.io/cloudnative-pg/")
 
   # Registry credentials used by Kyverno when it accesses
   # Harbor to retrieve the image/signature.
@@ -75,24 +76,24 @@ spec:
           expression: >-
             string(base64.decode(variables.cosignSecret.data["cosign.pub"]))
 
+  validationConfigurations:
+    mutateDigest: true
+    required: false
+    verifyDigest: true
+
   validations:
     - expression: >-
         (
           images.containers +
           images.initContainers +
           images.ephemeralContainers
-        ).filter(
+        ).all(
           image,
-          !image.startsWith("ghcr.io/cloudnative-pg/")
-        ).map(
-          image,
+          image.startsWith("ghcr.io/cloudnative-pg/") ||
           verifyImageSignatures(
             image,
             [attestors.cosign]
-          )
-        ).all(
-          result,
-          result > 0
+          ) > 0
         )
 
       message: >-
