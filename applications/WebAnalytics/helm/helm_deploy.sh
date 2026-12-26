@@ -77,6 +77,12 @@ main() {
       "${HELM[@]}" get all --namespace "$TARGET_NAMESPACE" "$RELEASE_NAME"
       "${HELM[@]}" get values --namespace "$TARGET_NAMESPACE" "$RELEASE_NAME"
       ;;
+    lint)
+      "${HELM[@]}" lint "$SCRIPT_DIR"
+      ;;
+    debug)
+      "${HELM[@]}" template "$RELEASE_NAME" "$SCRIPT_DIR"
+      ;;
     *)
       die "⚠️ Usage: $0 {install|redeploy|delete|check|check-all} [environment-file]"
       ;;

@@ -9,7 +9,7 @@ metadata:
     {{- include "app.labels" $ | nindent 4 }}
 data:
   schema.sql: |-
-{{ .Files.Get "files/schema.sql" | indent 4 }}
+{{ $.Files.Get "files/schema.sql" | indent 4 }}  
 immutable: true
 ---
 apiVersion: postgresql.cnpg.io/v1
