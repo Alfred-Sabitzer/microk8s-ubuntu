@@ -1,0 +1,62 @@
+---
+# Source: webanalytics/templates/Cluster_cnpg.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: analytics-schema
+  namespace: default
+  labels:
+    app: webanalytics-webanalytics
+    tag: "20261121"
+    app.kubernetes.io/name: webanalytics
+    app.kubernetes.io/instance: webanalytics-webanalytics
+    app.kubernetes.io/version: "1.0.0"
+    app.kubernetes.io/managed-by: Helm
+    helm.sh/chart: webanalytics-1.0.0
+data:
+  schema.sql: |-
+    CREATE TABLE IF NOT EXISTS sessions (id text PRIMARY KEY, started timestamptz NOT NULL DEFAULT now(), seen timestamptz NOT NULL DEFAULT now(), requests bigint NOT NULL DEFAULT 1, country text NOT NULL, browser text NOT NULL, os text NOT NULL, device text NOT NULL, ip_version text NOT NULL, pod text NOT NULL, client jsonb NOT NULL DEFAULT '{}');
+    CREATE INDEX IF NOT EXISTS sessions_seen ON sessions(seen);
+    CREATE INDEX IF NOT EXISTS sessions_started ON sessions(started);
+      
+immutable: true
+---
+# Source: webanalytics/templates/Cluster_cnpg.yaml
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: analytics-pg
+  namespace: default
+  labels:
+    app: webanalytics-webanalytics
+    tag: "20261121"
+    app.kubernetes.io/name: webanalytics
+    app.kubernetes.io/instance: webanalytics-webanalytics
+    app.kubernetes.io/version: "1.0.0"
+    app.kubernetes.io/managed-by: Helm
+    helm.sh/chart: webanalytics-1.0.0
+spec:
+  instances: 1
+  imageName: "ghcr.io/cloudnative-pg/postgresql:19.0-minimal-trixie"
+  bootstrap:
+    initdb:
+      database: "analytics"
+      owner: "analytics"
+      postInitApplicationSQLRefs:
+        configMapRefs:
+          - name: analytics-schema
+            key: schema.sql
+  storage:
+    size: "10Gi"
+    storageClass: "ceph-rbd"
+  resources:
+    limits:
+      cpu: "2"
+      memory: 2Gi
+    requests:
+      cpu: 250m
+      memory: 512Mi
+  affinity:
+    enablePodAntiAffinity: true
+    podAntiAffinityType: preferred
+---
